@@ -9,10 +9,13 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Customer\AddressController as CustomerAddressController;
 use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PriceEstimateController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('/');
+
+Route::get('/estimasi-harga', PriceEstimateController::class)->middleware('throttle:60,1')->name('price.estimate');
 
 Route::get('/dashboard', function () {
     return redirect()->route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'customer.dashboard');

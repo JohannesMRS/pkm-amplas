@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Pricing;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
     // Pesanan Masuk: daftar pesanan yang masih pending, menunggu ditimbang & diberi harga
     public function incoming()
     {
-        $orders = Order::with('user')
+        $orders = Order::with(['user', 'product'])
             ->where('status', 'pending')
             ->latest()
             ->paginate(10);
@@ -23,7 +25,7 @@ class OrderController extends Controller
     }
 
     // Admin menimbang cucian, menentukan harga, dan mengirim harga ke pelanggan
-    public function process(Request $request, Order $order)
+    public function process(Request $request, Order $order, Pricing $pricing)
     {
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
@@ -31,16 +33,13 @@ class OrderController extends Controller
         ]);
 
         $product = Product::findOrFail($validated['product_id']);
-        $quantity = $validated['quantity'];
+        $quantity = (float) $validated['quantity'];
 
-        $minWeight = config('laundry.min_weight');
-        $extraRate = config('laundry.extra_rate_per_kg');
+        if ($error = $pricing->quantityError($product, $quantity)) {
+            throw ValidationException::withMessages(['quantity' => $error]);
+        }
 
-        // Harga dasar berlaku untuk berat sampai dengan min_weight (misal 7kg = Rp20.000),
-        // berat yang melebihi itu dikenai tarif tambahan per kg yang sama untuk semua layanan.
-        $subtotal = $quantity > $minWeight
-            ? $product->price + (($quantity - $minWeight) * $extraRate)
-            : $product->price;
+        $subtotal = $pricing->subtotal($product, $quantity);
 
         $order->orderDetails()->create([
             'user_id' => $order->user_id,
@@ -62,7 +61,7 @@ class OrderController extends Controller
 
         return redirect()
             ->route('admin.orders.incoming')
-            ->with('status', "Pesanan {$order->order_numbers} diproses, harga Rp" . number_format($subtotal, 0, ',', '.') . ' dikirim ke pelanggan.');
+            ->with('status', "Pesanan {$order->order_numbers} diproses, harga Rp".number_format($subtotal, 0, ',', '.').' dikirim ke pelanggan.');
     }
 
     // Daftar Transaksi: seluruh pesanan, bisa difilter berdasarkan status

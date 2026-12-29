@@ -225,6 +225,53 @@
         .tabel td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; border: 0; text-align: right; }
         .tabel td[data-label]::before { content: attr(data-label); flex-shrink: 0; color: var(--color-tinta-pudar); font-size: var(--text-caption); }
     }
+
+    /* Bento: petak rapat dengan ukuran berbeda sesuai bobot isinya. */
+    .bento { display: grid; gap: 0.75rem; }
+    .petak { position: relative; min-width: 0; padding: 1.25rem; border-radius: 1.25rem; background: var(--color-putih); box-shadow: inset 0 0 0 1px var(--color-garis); }
+
+    @media (min-width: 48rem) {
+        .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        .petak { padding: 1.5rem; }
+    }
+
+    .petak-blau { background: var(--color-blau); color: var(--color-putih); box-shadow: none; }
+    .petak-kunyit { background: var(--color-kunyit); color: var(--color-tinta); box-shadow: none; }
+    .petak-bilas { background: var(--color-bilas); box-shadow: none; }
+
+    .angka-besar { font-family: var(--font-judul); font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); font-weight: 700; line-height: 0.9; }
+
+    /* Nota: tepi bawah bergerigi seperti kertas struk yang disobek. */
+    .petak-nota {
+        border-radius: var(--radius-nota) var(--radius-nota) 0 0;
+        padding-bottom: 2.25rem;
+        box-shadow: none;
+        background: var(--color-kunyit-muda);
+        mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1rem 100%;
+    }
+
+    /* Tumpukan kain: panjang pita mengikuti jumlah pesanan. */
+    .kain { height: 2.25rem; min-width: 2.25rem; border-radius: 999px 2px 2px 999px; }
+
+    /* Pilihan besar (layanan, alamat): seluruh petak bisa ditekan. */
+    .pilihan {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        min-height: 3.5rem;
+        padding: 0.875rem 1rem;
+        border-radius: 0.875rem;
+        background: var(--color-putih);
+        box-shadow: inset 0 0 0 1px var(--color-garis-kontrol);
+        cursor: pointer;
+        transition: background-color 120ms;
+    }
+
+    .pilihan input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; accent-color: var(--color-blau); }
+    .pilihan:hover { background: var(--color-katun); }
+    .pilihan:has(:checked) { background: var(--color-bilas); box-shadow: inset 0 0 0 2px var(--color-blau); }
+    .pilihan:has(:focus-visible) { outline: 3px solid var(--color-blau); outline-offset: 2px; }
+    .pilihan input:focus-visible { outline: none; }
 }
 
 @keyframes putar {

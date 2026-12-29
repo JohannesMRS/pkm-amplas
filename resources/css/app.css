@@ -20,3 +20,17 @@
         line-height: 1.6;
     }
 }
+
+@layer components {
+    /* Pin peta memakai bentuk lipatan, menggantikan gambar bawaan Leaflet. */
+    .pin-peta::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 3px solid var(--color-putih);
+        border-radius: 50% 50% 2px 50%;
+        background: radial-gradient(circle, var(--color-kunyit) 30%, var(--color-blau) 33%);
+        box-shadow: 0 2px 6px rgb(27 42 58 / 0.4);
+        transform: rotate(45deg);
+    }
+}

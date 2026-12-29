@@ -16,7 +16,7 @@
                     <th>No. Pesanan</th>
                     <th>Pelanggan</th>
                     <th>Jadwal Jemput</th>
-                    <th>Catatan</th>
+                    <th>Layanan, alamat, catatan</th>
                     <th style="min-width:260px;">Timbang &amp; Tentukan Harga</th>
                 </tr>
             </thead>
@@ -26,18 +26,24 @@
                         <td class="mono">{{ $order->order_numbers }}</td>
                         <td>{{ $order->user->name }}</td>
                         <td>{{ \Carbon\Carbon::parse($order->pickup_date)->translatedFormat('d M Y') }}</td>
-                        <td>{{ $order->note ?: '—' }}</td>
+                        <td>
+                            @if ($order->product)
+                                <b>{{ $order->product->name }}</b>@if ($order->estimated_quantity), perkiraan {{ str_replace('.', ',', $order->estimated_quantity) }} {{ $order->product->unit }}@endif<br>
+                            @endif
+                            @if ($order->pickup_address)
+                                {{ $order->pickup_label }}: {{ $order->pickup_address }}<br>
+                            @endif
+                            {{ $order->note ?: ($order->product ? '' : '—') }}
+                        </td>
                         <td>
                             <form method="POST" action="{{ route('admin.orders.process', $order) }}" style="display:flex;gap:6px;">
                                 @csrf
                                 <select name="product_id" required>
                                     @foreach($products as $product)
-                                        <option value="{{ $product->id }}">
-                                            {{ $product->name }} (Rp{{ number_format($product->price, 0, ',', '.') }} / {{ config('laundry.min_weight') }}kg pertama, +Rp{{ number_format(config('laundry.extra_rate_per_kg'), 0, ',', '.') }}/kg selanjutnya)
-                                        </option>
+                                        <option value="{{ $product->id }}" @selected($order->product_id === $product->id)>{{ $product->name }} ({{ $product->priceLabel() }})</option>
                                     @endforeach
                                 </select>
-                                <input type="number" name="quantity" step="0.1" min="0.1" placeholder="Berat" style="width:80px;" required>
+                                <input type="number" name="quantity" step="0.1" min="0.1" placeholder="Jumlah" aria-label="Berat atau jumlah" value="{{ $order->estimated_quantity }}" style="width:80px;" required>
                                 <button type="submit" class="btn primary">Proses</button>
                             </form>
                         </td>

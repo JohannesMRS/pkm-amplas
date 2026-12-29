@@ -1,24 +1,9 @@
-<form method="POST" action="{{ route('password.update') }}">
+<form method="POST" action="{{ route('password.update') }}" class="mt-5 grid gap-5">
     @csrf
     @method('put')
 
-    <div class="field">
-        <label for="update_password_current_password">Password Saat Ini</label>
-        <input id="update_password_current_password" type="password" name="current_password" autocomplete="current-password">
-        @error('current_password', 'updatePassword') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="field">
-        <label for="update_password_password">Password Baru</label>
-        <input id="update_password_password" type="password" name="password" autocomplete="new-password">
-        @error('password', 'updatePassword') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="field">
-        <label for="update_password_password_confirmation">Konfirmasi Password Baru</label>
-        <input id="update_password_password_confirmation" type="password" name="password_confirmation" autocomplete="new-password">
-        @error('password_confirmation', 'updatePassword') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <button type="submit" class="btn primary">Simpan Password</button>
+    <x-ui.field name="current_password" label="Password saat ini" bag="updatePassword" required><x-ui.password autocomplete="current-password" /></x-ui.field>
+    <x-ui.field name="password" label="Password baru" bag="updatePassword" required><x-ui.password autocomplete="new-password" /></x-ui.field>
+    <x-ui.field name="password_confirmation" label="Ulangi password baru" bag="updatePassword" required><x-ui.password autocomplete="new-password" /></x-ui.field>
+    <x-ui.button class="justify-self-start">Simpan password</x-ui.button>
 </form>

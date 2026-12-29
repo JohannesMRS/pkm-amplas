@@ -1,42 +1,22 @@
 @php
-    use App\Enums\OrderStatus;
     use App\Support\Rupiah;
-    use Illuminate\Support\Carbon;
-
-    $date = fn (string $value): string => Carbon::parse($value)->translatedFormat('l, j F');
-    $isWaiting = $current?->status === OrderStatus::Pending->value;
 @endphp
 
 <x-filament-panels::page>
     <div class="bento">
-        <section aria-labelledby="judul-cucian" class="petak petak-blau di-atas-blau isolate flex flex-col overflow-hidden md:col-span-12 xl:col-span-8 xl:row-span-2">
-            <svg aria-hidden="true" class="absolute top-0 -right-px -z-10 w-32 sm:w-64" viewBox="0 0 256 144" fill="none">
-                <path class="fill-blau-tua" d="M256 0H72a72 72 0 0 0 0 144h184z" />
-                <path class="fill-bilas" d="M256 26H76a46 46 0 0 0 0 92h180z" />
-                <path class="fill-putih" d="M256 46H80a26 26 0 0 0 0 52h176z" />
-                <path class="fill-kunyit" d="M256 64H84a8 8 0 0 0 0 16h172z" />
-            </svg>
-            <p class="max-w-[60%] text-ui text-bilas wrap-anywhere">Halo, {{ auth()->user()->name }}</p>
-
-            @if ($current)
-                <h1 id="judul-cucian" class="mt-16 max-w-[14ch] text-h1 sm:mt-1">Cucian Anda {{ lcfirst(OrderStatus::from($current->status)->label()) }}</h1>
-                <dl class="mt-6 mb-8 flex flex-wrap gap-x-10 gap-y-4 text-ui">
-                    <div><dt class="text-bilas">{{ $isWaiting ? 'Dijemput' : 'Diantar' }}</dt><dd class="font-judul text-h3">{{ $date($isWaiting ? $current->pickup_date : $current->delivery_date) }}</dd></div>
-                    <div><dt class="text-bilas">Nomor pesanan</dt><dd class="mt-1 text-tinta"><x-order.number :value="$current->order_numbers" /></dd></div>
-                </dl>
-                <div class="-mx-5 mt-auto -mb-5 rounded-tl-[2.5rem] bg-putih p-5 pt-7 text-tinta md:-mx-6 md:-mb-6 md:p-6 md:pt-8 md:pl-8">
-                    <x-order.track :order="$current" />
-                    <x-ui.button variant="text" :href="route('customer.orders.show', $current)" class="mt-3 -ml-2">Lihat detail pesanan</x-ui.button>
-                </div>
-            @else
-                <h1 id="judul-cucian" class="mt-16 max-w-[14ch] text-h1 sm:mt-1">Belum ada cucian yang berjalan</h1>
-                <p class="mt-4 max-w-md pb-8 text-bilas">Pesan jemputan, lalu ikuti cucian Anda di sini sampai diantar kembali.</p>
-            @endif
-        </section>
+        @if ($current)
+            <x-order.hero :order="$current" :eyebrow="'Halo, '.auth()->user()->name" class="md:col-span-12 xl:col-span-8 xl:row-span-2">
+                <x-ui.button variant="text" :href="route('customer.orders.show', $current)" class="-ml-2">Lihat detail pesanan</x-ui.button>
+            </x-order.hero>
+        @else
+            <x-brand.kepala title="Belum ada cucian yang berjalan" :eyebrow="'Halo, '.auth()->user()->name" class="md:col-span-12 xl:col-span-8 xl:row-span-2">
+                Pesan jemputan, lalu ikuti cucian Anda di sini sampai diantar kembali.
+            </x-brand.kepala>
+        @endif
 
         <section aria-labelledby="judul-jemput" class="petak petak-kunyit flex flex-col items-start justify-between gap-6 md:col-span-6 xl:col-span-4">
             <div>
-                <h2 id="judul-jemput" class="text-h2">Ada cucian lagi?</h2>
+                <h2 id="judul-jemput" class="text-h2">{{ $current ? 'Ada cucian lagi?' : 'Ada cucian kotor?' }}</h2>
                 <p class="mt-1 text-ui">Pilih layanan dan tanggal, kami yang menjemput.</p>
             </div>
             <x-ui.button :href="route('customer.orders.create')" icon="plus">Buat pesanan</x-ui.button>

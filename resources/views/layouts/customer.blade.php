@@ -6,9 +6,6 @@
 <head>
     @include('layouts.partials.head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @unless (View::hasSection('modern'))
-        <link rel="stylesheet" href="{{ asset('lama/customer/style.css') }}">
-    @endunless
     @stack('styles')
 </head>
 <body class="max-lg:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
@@ -25,9 +22,9 @@
         @include('layouts.partials.sidebar-footer')
     </aside>
 
-    <main id="konten" tabindex="-1" class="min-w-0 max-w-pelanggan px-5 py-8 outline-none md:px-8 lg:px-10">
+    <main id="konten" tabindex="-1" class="min-w-0 max-w-admin p-5 outline-none lg:p-6">
         @if ($onAccount)
-            <nav aria-label="Menu akun" class="mb-8 flex flex-wrap items-center gap-x-2 border-b border-garis pb-2 lg:hidden">
+            <nav aria-label="Menu akun" class="mb-5 flex flex-wrap items-center gap-x-2 border-b border-garis pb-2 lg:hidden">
                 @foreach (['Profil' => 'profile.edit', 'Alamat' => 'customer.addresses.index'] as $label => $route)
                     <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
                        class="flex min-h-11 items-center rounded-kontrol px-3 text-ui font-medium hover:text-blau aria-[current=page]:bg-bilas aria-[current=page]:font-semibold aria-[current=page]:text-blau">{{ $label }}</a>

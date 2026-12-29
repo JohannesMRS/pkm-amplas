@@ -1,13 +1,12 @@
-<form method="POST" action="{{ route('profile.destroy') }}"
-      onsubmit="return confirm('Yakin ingin menghapus akun? Tindakan ini tidak dapat dibatalkan.')">
+{{-- ID sendiri, karena form ganti password di halaman yang sama juga punya kolom "password". --}}
+<form method="POST" action="{{ route('profile.destroy') }}" class="grid gap-3">
     @csrf
     @method('delete')
 
-    <div class="field">
-        <label for="password">Konfirmasi Password</label>
-        <input id="password" type="password" name="password" placeholder="Masukkan password untuk konfirmasi">
-        @error('password', 'userDeletion') <p class="error">{{ $message }}</p> @enderror
+    <div class="grid gap-1.5">
+        <label for="hapus-password" class="text-ui font-semibold">Password Anda</label>
+        <x-ui.password name="password" id="hapus-password" bag="userDeletion" required autocomplete="current-password" aria-describedby="hapus-password-error" />
+        <p id="hapus-password-error" class="text-caption font-medium text-bata">@error('password', 'userDeletion'){{ $message }}@enderror</p>
     </div>
-
-    <button type="submit" class="btn danger">Hapus Akun</button>
+    <x-ui.button variant="danger" class="justify-self-start">Hapus akun</x-ui.button>
 </form>
