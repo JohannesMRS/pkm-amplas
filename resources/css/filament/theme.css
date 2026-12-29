@@ -1,0 +1,83 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "../../../vendor/filament/filament/resources/css/theme.css";
+@import "../tokens.css";
+
+@source "../../../app/Filament/**/*";
+@source "../../../resources/views/filament/**/*";
+@source "../../../resources/views/components/**/*";
+@source "../../../resources/views/layouts/partials/**/*";
+
+@layer components {
+    .fi-body { background: var(--color-katun); color: var(--color-tinta); line-height: 1.6; }
+    .fi-main { max-width: var(--container-admin); margin-inline: 0; padding: 1.25rem; }
+    .fi-page-header-main-ctn { padding-block: 0; }
+
+    /* Sidebar: sama dengan .menu-samping di halaman lain. */
+    .fi-sidebar.fi-main-sidebar { background: var(--color-blau-tua); --sidebar-footer-margin-x: 0; }
+    .fi-sidebar .fi-sidebar-header { height: 4.5rem; }
+    .fi-sidebar .fi-sidebar-nav { padding: 0.5rem 0 1.5rem 1rem; scrollbar-gutter: auto; }
+    .fi-sidebar .fi-sidebar-nav-groups { margin-inline: 0; row-gap: 1.5rem; }
+    .fi-sidebar .fi-sidebar-group, .fi-sidebar .fi-sidebar-group-items { row-gap: 0; }
+    .fi-sidebar .fi-sidebar-group-btn { padding: 0 0.75rem 0.25rem; }
+    .fi-sidebar .fi-sidebar-group-label { color: var(--color-bilas); font-size: var(--text-caption); font-weight: 400; }
+
+    .fi-sidebar .fi-sidebar-item > .fi-sidebar-item-btn {
+        justify-content: flex-start;
+        min-height: 2.75rem;
+        padding: 0 0.875rem;
+        border-radius: 999px 0 0 999px;
+        background: transparent;
+        color: var(--color-bilas);
+    }
+
+    .fi-sidebar .fi-sidebar-item > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) { color: inherit; font-size: var(--text-ui); }
+    .fi-sidebar .fi-sidebar-item-icon { width: 1.25rem; height: 1.25rem; }
+    .fi-sidebar .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover { background: var(--color-blau); color: var(--color-putih); }
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--color-katun); color: var(--color-blau-tua); }
+    .fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-label { font-weight: 600; }
+    .fi-sidebar a:focus-visible { outline: 3px solid var(--color-putih); outline-offset: -3px; }
+    .fi-sidebar .fi-active > a:focus-visible { outline-color: var(--color-blau); }
+
+    /* Tombol menu berada di kepala halaman pada layar kecil. */
+    .fi-body > .fi-layout-sidebar-toggle-btn-ctn { position: absolute; top: 0.625rem; right: 1.25rem; padding: 0; }
+    .fi-layout-sidebar-toggle-btn { width: 2.75rem; height: 2.75rem; margin: 0 !important; color: var(--color-tinta); }
+
+    /* Pelanggan memakai menu bawah di ponsel, jadi tombol menu tidak ditampilkan dua kali. */
+    .fi-body:has(> [data-menu-bawah]) > .fi-layout-sidebar-toggle-btn-ctn { display: none; }
+
+    @media (max-width: 63.99rem) {
+        .fi-body:has(> [data-menu-bawah]) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+    }
+
+    @media (min-width: 64rem) {
+        .fi-main { padding: 1.5rem; }
+    }
+
+    /* Bento: petak rapat dengan ukuran berbeda sesuai bobot isinya. */
+    .bento { display: grid; gap: 0.75rem; }
+    .petak { position: relative; min-width: 0; padding: 1.25rem; border-radius: 1.25rem; background: var(--color-putih); box-shadow: inset 0 0 0 1px var(--color-garis); }
+
+    @media (min-width: 48rem) {
+        .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        .petak { padding: 1.5rem; }
+    }
+
+    .petak-blau { background: var(--color-blau); color: var(--color-putih); box-shadow: none; }
+    .petak-kunyit { background: var(--color-kunyit); color: var(--color-tinta); box-shadow: none; }
+    .petak-bilas { background: var(--color-bilas); box-shadow: none; }
+
+    .angka-besar { font-family: var(--font-judul); font-size: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); font-weight: 700; line-height: 0.9; }
+
+    /* Nota: tepi bawah bergerigi seperti kertas struk yang disobek. */
+    .petak-nota {
+        border-radius: var(--radius-nota) var(--radius-nota) 0 0;
+        padding-bottom: 2.25rem;
+        box-shadow: none;
+        background: var(--color-kunyit-muda);
+        mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1rem 100%;
+    }
+
+    /* Tumpukan kain: panjang pita mengikuti jumlah pesanan. */
+    .kain { height: 2.25rem; min-width: 2.25rem; border-radius: 999px 2px 2px 999px; }
+}

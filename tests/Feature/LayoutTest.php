@@ -14,7 +14,7 @@ class LayoutTest extends TestCase
     /** @return array<string, array{string, string}> */
     public static function dashboards(): array
     {
-        return ['pelanggan' => ['customer', '/customer/dashboard'], 'admin' => ['admin', '/admin/dashboard']];
+        return ['pelanggan' => ['customer', '/customer'], 'admin' => ['admin', '/admin']];
     }
 
     #[DataProvider('dashboards')]
@@ -25,8 +25,18 @@ class LayoutTest extends TestCase
             ->assertSee('Laundry Berkah')
             ->assertDontSee('Amplas')
             ->assertDontSee('Kece')
-            ->assertSee('Lewati ke konten')
+            ->assertSee('Langsung ke konten')
             ->assertSee('aria-current="page"', false);
+    }
+
+    public function test_other_pages_use_a_sidebar_with_the_same_menu(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/customer/orders')
+            ->assertSee('Lewati ke konten')
+            ->assertSeeInOrder(['<aside', 'Beranda', 'Buat pesanan', 'Pesanan saya', 'Alamat', 'Profil', '</aside>'], false);
+
+        $this->actingAsAdmin()->get('/admin/payments')
+            ->assertSeeInOrder(['<aside', 'Pesanan masuk', 'Pembayaran', 'Karyawan', '</aside>'], false);
     }
 
     public function test_admin_sees_the_result_of_an_action_on_every_page(): void
@@ -45,11 +55,11 @@ class LayoutTest extends TestCase
 
     public function test_admin_is_reminded_while_business_data_is_a_placeholder(): void
     {
-        $this->actingAsAdmin()->get('/admin/dashboard')->assertSee('Data usaha belum diisi');
+        $this->actingAsAdmin()->get('/admin')->assertSee('Data usaha belum diisi');
 
         config(['laundry.is_placeholder' => false]);
 
-        $this->get('/admin/dashboard')->assertDontSee('Data usaha belum diisi');
+        $this->get('/admin')->assertDontSee('Data usaha belum diisi');
     }
 
     public function test_profile_result_is_shown_as_a_sentence(): void
@@ -80,6 +90,13 @@ class LayoutTest extends TestCase
                 ->assertSee('Isi halaman')
                 ->assertSee('Lewati ke konten');
         }
+    }
+
+    /** A real folder would make the web server answer instead of the panel. */
+    public function test_no_public_folder_hides_a_panel_address(): void
+    {
+        $this->assertDirectoryDoesNotExist(public_path('admin'));
+        $this->assertDirectoryDoesNotExist(public_path('customer'));
     }
 
     private function actingAsAdmin(): static

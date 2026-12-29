@@ -2,12 +2,12 @@
 # Keluar jika ada perintah yang gagal
 set -e
 
-# 1. Install dependensi Node & compile Tailwind CSS assets
+# 1. Install dependensi PHP tanpa dev-packages (tema Filament dikompilasi dari folder vendor)
+composer install --no-dev --optimize-autoloader
+
+# 2. Install dependensi Node & compile Tailwind CSS assets
 npm ci
 npm run build
-
-# 2. Install dependensi PHP tanpa dev-packages
-composer install --no-dev --optimize-autoloader
 
 # 3. Cache konfigurasi Laravel untuk mempercepat performa
 php artisan config:cache

@@ -4,16 +4,18 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -23,7 +25,6 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
-
     protected $fillable = [
         'name',
         'email',
@@ -32,7 +33,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
-        'email_verified_at'
+        'email_verified_at',
     ];
 
     protected function casts(): array
@@ -44,13 +45,21 @@ class User extends Authenticatable
         ];
     }
 
-    public function orders():HasMany{
+    /**
+     * Each panel is named after the role that may open it.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active && $this->role === $panel->getId();
+    }
+
+    public function orders(): HasMany
+    {
         return $this->hasMany(Order::class);
     }
 
-    public function adresses():HasMany{
+    public function adresses(): HasMany
+    {
         return $this->hasMany(Address::class);
     }
-    
-    
 }
