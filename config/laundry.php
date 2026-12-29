@@ -53,4 +53,10 @@ return [
         'Perlengkapan',
         'Lainnya',
     ],
+
+    // Akun admin pertama, dibuat oleh AdminSeeder. Password hanya ditulis di .env
+    'admin' => [
+        'email' => env('ADMIN_EMAIL', 'admin@laundry.com'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
 ];

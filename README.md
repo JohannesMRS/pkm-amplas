@@ -16,13 +16,14 @@ Kebutuhan:
 
 ```bash
 composer setup            # pasang dependensi, buat .env, siapkan database, build tampilan
-php artisan db:seed       # isi akun dan layanan contoh
+# isi ADMIN_PASSWORD di .env sebelum lanjut
+php artisan db:seed       # isi akun admin, pelanggan contoh, dan layanan contoh
 composer dev              # jalankan aplikasi
 ```
 
 Bawaannya memakai SQLite. Untuk PostgreSQL, ubah bagian `DB_*` di `.env`, lalu jalankan `php artisan migrate`.
 
-Akun contoh ada di `database/seeders/AdminSeeder.php` dan `CustomerSeeder.php`.
+Admin masuk dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`. Akun pelanggan contoh ada di `database/seeders/CustomerSeeder.php`.
 
 ## Data usaha dan harga
 
@@ -59,20 +60,28 @@ Tes memakai SQLite di memori, jadi database Anda tidak tersentuh.
    | `APP_URL` | alamat website, dengan `https://` |
    | `APP_LOCALE` | `id` |
    | `DB_*` | koneksi database |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | akun admin pertama; hanya dipakai saat akun itu belum ada |
    | `MAIL_*` | akun SMTP; dengan `MAIL_MAILER=log`, email lupa password tidak terkirim |
 
 3. Jalankan `bash build.sh`.
-4. Arahkan web server ke folder `public`.
+4. Pada deploy pertama, buat akun admin dan layanan awal:
+
+   ```bash
+   php artisan db:seed --class=AdminSeeder --force
+   php artisan db:seed --class=ProductSeeder --force
+   ```
+
+5. Arahkan web server ke folder `public`.
 
 Folder `storage/app/private` harus permanen karena berisi bukti transfer. Kalau server mengosongkan folder setiap kali deploy, bukti pembayaran ikut hilang.
 
-> **Jangan jalankan `php artisan db:seed` di server.** Perintah itu membuat akun admin dengan password yang tertulis di repo, atau mengembalikan password admin ke nilai tersebut. Untuk mengisi layanan awal saja, pakai `php artisan db:seed --class=ProductSeeder --force`.
+> **Jangan jalankan `php artisan db:seed` tanpa `--class` di server.** Perintah itu juga membuat akun pelanggan contoh dengan password yang tertulis di repo.
 
 ## Sebelum dibuka untuk umum
 
 - [ ] Data di `config/laundry.php` sudah asli dan `is_placeholder` sudah `false`
 - [ ] Harga satuan di database sudah asli
-- [ ] Password admin sudah diganti dari password contoh
+- [ ] Password admin bukan password contoh lama yang pernah tertulis di repo
 - [ ] Akun pelanggan contoh sudah dihapus atau dinonaktifkan
 - [ ] Email lupa password sudah dicoba sampai masuk ke kotak surat
 - [ ] Bukti transfer masih bisa dibuka setelah deploy ulang
