@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Alat bantu desain, tidak dihitung dalam statistik bahasa GitHub
+.claude/** linguist-vendored
