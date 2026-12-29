@@ -67,21 +67,20 @@ Tes memakai SQLite di memori, jadi database Anda tidak tersentuh.
 4. Pada deploy pertama, buat akun admin dan layanan awal:
 
    ```bash
-   php artisan db:seed --class=AdminSeeder --force
-   php artisan db:seed --class=ProductSeeder --force
+   php artisan db:seed --force
    ```
 
 5. Arahkan web server ke folder `public`.
 
 Folder `storage/app/private` harus permanen karena berisi bukti transfer. Kalau server mengosongkan folder setiap kali deploy, bukti pembayaran ikut hilang.
 
-> **Jangan jalankan `php artisan db:seed` tanpa `--class` di server.** Perintah itu juga membuat akun pelanggan contoh dengan password yang tertulis di repo.
+Perintah `db:seed` tidak mengubah admin, layanan, atau harga yang sudah ada. Akun pelanggan contoh hanya dibuat kalau `APP_ENV=local`, jadi pastikan `APP_ENV` di server bernilai `production`.
 
 ## Sebelum dibuka untuk umum
 
 - [ ] Data di `config/laundry.php` sudah asli dan `is_placeholder` sudah `false`
 - [ ] Harga satuan di database sudah asli
 - [ ] Password admin bukan password contoh lama yang pernah tertulis di repo
-- [ ] Akun pelanggan contoh sudah dihapus atau dinonaktifkan
+- [ ] Akun pelanggan contoh (`customer@laundry.com`) tidak ada di database server, atau sudah dinonaktifkan
 - [ ] Email lupa password sudah dicoba sampai masuk ke kotak surat
 - [ ] Bukti transfer masih bisa dibuka setelah deploy ulang
