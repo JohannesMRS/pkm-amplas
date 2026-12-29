@@ -57,4 +57,12 @@ enum OrderStatus: string
             default => null,
         };
     }
+
+    /**
+     * Text on the button that moves an order to its next step.
+     */
+    public function nextAction(): ?string
+    {
+        return $this->next() ? 'Tandai '.lcfirst($this->next()->label()) : null;
+    }
 }

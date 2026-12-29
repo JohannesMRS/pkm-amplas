@@ -1,105 +1,87 @@
+@php
+    use App\Support\Rupiah;
+
+    $profit = $totalIncome - $totalExpense;
+@endphp
 <!doctype html>
-<html>
+<html lang="id">
 <head>
 <meta charset="UTF-8">
+<title>Laporan keuangan {{ $periode }}</title>
 <style>
-    body {
-        font-family: sans-serif;
-        olor: #16232B;
-        ont-size: 12px;
-    }
-    h1 {
-        font-size: 18px;
-        argin-bottom: 2px;
-    }
-    h2 {
-        font-size: 13px;
-        argin: 22px 0 6px;
-    }
-    p.sub {
-        color: #66787F;
-        argin-top: 0;
-        argin-bottom: 20px;
-    }
-    table {
-        width: 100%;
-        order-collapse: collapse;
-        argin-top: 6px;
-    }
-    th, td {
-        border: 1px solid #DCE4E2;
-        adding: 6px 8px;
-        ext-align: left;
-    }
-    th {
-        background: #F3F6F5;
-        ont-size: 11px;
-        ext-transform: uppercase;
-    }
-    .summary {
-        width: 100%;
-        argin-bottom: 10px;
-    }
-    .summary td {
-        border: none;
-        adding: 4px 0;
-    }
-    .summary .label {
-        color: #66787F;
-    }
-    .summary .value {
-        font-weight: bold;
-        ext-align: right;
-    }
+    @page { margin: 40px 44px 56px; }
+    body { margin: 0; color: #1B2A3A; font-family: Helvetica, sans-serif; font-size: 11px; line-height: 1.4; }
+    h1 { margin: 0; font-size: 24px; line-height: 1.1; }
+    h2 { margin: 26px 0 6px; font-size: 14px; }
+    p { margin: 0; }
+    table { width: 100%; border-collapse: collapse; }
+    .kop { background: #23408E; color: #FFFFFF; }
+    .kop td { padding: 20px 22px; vertical-align: bottom; }
+    .kop .usaha { color: #E3E8F4; font-size: 12px; }
+    .kanan { text-align: right; }
+    .ringkasan { background: #FBEFD0; }
+    .ringkasan td { padding: 9px 22px; border-bottom: 1px dashed #76828E; font-size: 12px; }
+    .ringkasan .total td { padding: 13px 22px; border-bottom: 0; font-size: 18px; font-weight: bold; }
+    .rincian th { padding: 6px 8px 6px 0; border-bottom: 2px solid #1B2A3A; font-size: 10px; text-align: left; }
+    .rincian td { padding: 6px 8px 6px 0; border-bottom: 1px solid #D3DADF; vertical-align: top; }
+    .rincian th.kanan, .rincian td.kanan { padding-right: 0; text-align: right; }
+    .rincian tr { page-break-inside: avoid; }
+    .pudar { color: #53606B; }
+    .kaki { position: fixed; right: 0; bottom: -34px; left: 0; color: #53606B; font-size: 9px; }
 </style>
 </head>
 <body>
-    <h1>Laporan Keuangan — Laundry Berkah</h1>
-    <p class="sub">Periode: {{ $periode }}</p>
+    <p class="kaki">Dicetak {{ now()->translatedFormat('j F Y, H.i') }}. Uang yang dikembalikan ke pelanggan tidak dihitung.</p>
 
-    <table class="summary">
-        <tr><td class="label">Total Pemasukan</td><td class="value">Rp{{ number_format($totalIncome, 0, ',', '.') }}</td></tr>
-        <tr><td class="label">Total Pengeluaran</td><td class="value">Rp{{ number_format($totalExpense, 0, ',', '.') }}</td></tr>
-        <tr><td class="label">Laba Bersih</td><td class="value">Rp{{ number_format($totalIncome - $totalExpense, 0, ',', '.') }}</td></tr>
+    <table class="kop">
+        <tr>
+            <td><p class="usaha">Laporan keuangan</p><h1>{{ $periode }}</h1></td>
+            <td class="kanan usaha">Laundry Berkah</td>
+        </tr>
+    </table>
+    <table class="ringkasan">
+        <tr><td>Pemasukan</td><td class="kanan">{{ Rupiah::format($totalIncome) }}</td></tr>
+        <tr><td>Pengeluaran</td><td class="kanan">{{ Rupiah::format($totalExpense) }}</td></tr>
+        <tr class="total"><td>{{ $profit < 0 ? 'Rugi' : 'Laba bersih' }}</td><td class="kanan">{{ Rupiah::format(abs($profit)) }}</td></tr>
     </table>
 
-    <h2>Rincian Pemasukan</h2>
-    <table>
-        <thead>
-            <tr><th>No. Pesanan</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Tanggal</th></tr>
-        </thead>
-        <tbody>
-            @forelse($paidPayments as $payment)
-                <tr>
-                    <td>{{ $payment->orders->order_numbers }}</td>
-                    <td>{{ $payment->orders->user->name }}</td>
-                    <td>{{ ucfirst($payment->method) }}</td>
-                    <td>Rp{{ number_format($payment->amount, 0, ',', '.') }}</td>
-                    <td>{{ \Carbon\Carbon::parse($payment->paid_at)->translatedFormat('d M Y') }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="5">Tidak ada pemasukan pada periode ini</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+    <h2>Rincian pemasukan</h2>
+    @if ($paidPayments->isEmpty())
+        <p class="pudar">Tidak ada pembayaran yang diterima di bulan ini.</p>
+    @else
+        <table class="rincian">
+            <thead><tr><th width="15%">Tanggal</th><th width="22%">Nomor pesanan</th><th>Pelanggan</th><th width="13%">Metode</th><th width="18%" class="kanan">Jumlah</th></tr></thead>
+            <tbody>
+                @foreach ($paidPayments as $payment)
+                    <tr>
+                        <td>{{ $payment->paid_at->translatedFormat('j M Y') }}</td>
+                        <td>{{ $payment->orders->order_numbers }}</td>
+                        <td>{{ $payment->orders->user->name }}</td>
+                        <td>{{ $payment->method === 'cash' ? 'Tunai' : 'Transfer' }}</td>
+                        <td class="kanan">{{ Rupiah::format($payment->amount) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
-    <h2>Rincian Pengeluaran</h2>
-    <table>
-        <thead>
-            <tr><th>Kategori</th><th>Jumlah</th><th>Tanggal</th><th>Keterangan</th></tr>
-        </thead>
-        <tbody>
-            @forelse($expenses as $expense)
-                <tr>
-                    <td>{{ $expense->category }}</td>
-                    <td>Rp{{ number_format($expense->amount, 0, ',', '.') }}</td>
-                    <td>{{ \Carbon\Carbon::parse($expense->created_at)->translatedFormat('d M Y') }}</td>
-                    <td>{{ $expense->note ?: '—' }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="4">Tidak ada pengeluaran pada periode ini</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+    <h2>Rincian pengeluaran</h2>
+    @if ($expenses->isEmpty())
+        <p class="pudar">Tidak ada pengeluaran di bulan ini.</p>
+    @else
+        <table class="rincian">
+            <thead><tr><th width="15%">Tanggal</th><th>Pengeluaran</th><th width="22%">Kategori</th><th width="18%" class="kanan">Jumlah</th></tr></thead>
+            <tbody>
+                @foreach ($expenses as $expense)
+                    <tr>
+                        <td>{{ $expense->created_at->translatedFormat('j M Y') }}</td>
+                        <td>{{ $expense->title() }}</td>
+                        <td>{{ $expense->category }}</td>
+                        <td class="kanan">{{ Rupiah::format($expense->amount) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 </body>
 </html>

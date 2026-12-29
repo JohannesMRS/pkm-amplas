@@ -1,58 +1,86 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laundry Berkah
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website dan sistem informasi laundry kiloan dan satuan. Dibuat dengan Laravel 13, Filament 5, Tailwind CSS 4, dan Alpine.js.
 
-## About Laravel
+- **Pengunjung** melihat harga dan menghitung perkiraan biaya.
+- **Pelanggan** memesan jemput, memantau cucian, dan mengunggah bukti transfer.
+- **Admin** menimbang cucian, memeriksa pembayaran, mencatat pengeluaran, dan mengunduh laporan PDF.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Menjalankan di komputer sendiri
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Kebutuhan:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.4.1 ke atas, dengan ekstensi `intl`, `zip`, `mbstring`, `gd`, dan `pdo_sqlite` atau `pdo_pgsql`
+- Composer
+- Node.js 20.19 ke atas, atau 22.12 ke atas
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup            # pasang dependensi, buat .env, siapkan database, build tampilan
+# isi ADMIN_PASSWORD di .env sebelum lanjut
+php artisan db:seed       # isi akun admin, pelanggan contoh, dan layanan contoh
+composer dev              # jalankan aplikasi
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Bawaannya memakai SQLite. Untuk PostgreSQL, ubah bagian `DB_*` di `.env`, lalu jalankan `php artisan migrate`.
 
-## Contributing
+Admin masuk dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`. Akun pelanggan contoh ada di `database/seeders/CustomerSeeder.php`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Data usaha dan harga
 
-## Code of Conduct
+| Yang diubah | Tempatnya |
+|---|---|
+| Rekening, WhatsApp, cabang, jam buka, tahun berdiri, rating | `config/laundry.php` |
+| Batas berat harga dasar dan tarif per kg tambahan | `config/laundry.php` |
+| Kategori pengeluaran | `config/laundry.php` |
+| Layanan dan harganya | tabel `products` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Selama `is_placeholder` bernilai `true`, rekening dan WhatsApp ditandai sebagai contoh dan tidak bisa dipakai.
 
-## Security Vulnerabilities
+Semua harga dihitung di `app/Services/Pricing.php`. Warna, huruf, dan ukuran diatur di `resources/css/tokens.css`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tes
 
-## License
+```bash
+php artisan test --compact
+vendor/bin/pint --dirty   # rapikan kode PHP yang berubah
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Tes memakai SQLite di memori, jadi database Anda tidak tersentuh.
+
+## Deploy
+
+1. **Cadangkan database.** Skrip deploy langsung menjalankan migrasi.
+2. Atur `.env` di server:
+
+   | Nama | Isi |
+   |---|---|
+   | `APP_ENV` | `production` |
+   | `APP_DEBUG` | `false` |
+   | `APP_KEY` | hasil `php artisan key:generate --show`, dibuat sekali saja |
+   | `APP_URL` | alamat website, dengan `https://` |
+   | `APP_LOCALE` | `id` |
+   | `DB_*` | koneksi database |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | akun admin pertama; hanya dipakai saat akun itu belum ada |
+   | `MAIL_*` | akun SMTP; dengan `MAIL_MAILER=log`, email lupa password tidak terkirim |
+
+3. Jalankan `bash build.sh`.
+4. Pada deploy pertama, buat akun admin dan layanan awal:
+
+   ```bash
+   php artisan db:seed --force
+   ```
+
+5. Arahkan web server ke folder `public`.
+
+Folder `storage/app/private` harus permanen karena berisi bukti transfer. Kalau server mengosongkan folder setiap kali deploy, bukti pembayaran ikut hilang.
+
+Perintah `db:seed` tidak mengubah admin, layanan, atau harga yang sudah ada. Akun pelanggan contoh hanya dibuat kalau `APP_ENV=local`, jadi pastikan `APP_ENV` di server bernilai `production`.
+
+## Sebelum dibuka untuk umum
+
+- [ ] Data di `config/laundry.php` sudah asli dan `is_placeholder` sudah `false`
+- [ ] Harga satuan di database sudah asli
+- [ ] Password admin bukan password contoh lama yang pernah tertulis di repo
+- [ ] Akun pelanggan contoh (`customer@laundry.com`) tidak ada di database server, atau sudah dinonaktifkan
+- [ ] Email lupa password sudah dicoba sampai masuk ke kotak surat
+- [ ] Bukti transfer masih bisa dibuka setelah deploy ulang

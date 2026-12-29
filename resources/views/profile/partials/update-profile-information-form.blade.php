@@ -1,47 +1,21 @@
-<form method="POST" action="{{ route('profile.update') }}">
+@php($needsVerification = $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
+
+<form method="POST" action="{{ route('profile.update') }}" class="mt-5 grid gap-5 sm:grid-cols-2">
     @csrf
     @method('patch')
 
-    <div class="field">
-        <label for="name">Nama</label>
-        <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
-        @error('name') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
-        @error('email') <p class="error">{{ $message }}</p> @enderror
-
-        @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-            <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
-                Emailmu belum terverifikasi.
-                <button form="send-verification" style="color:var(--primary);text-decoration:underline;background:none;border:none;cursor:pointer;font:inherit;padding:0;">
-                    Kirim ulang email verifikasi
-                </button>
-            </p>
-
-            @if (session('status') === 'verification-link-sent')
-                <p class="flash" style="margin-top:8px;">Link verifikasi baru sudah dikirim ke emailmu.</p>
-            @endif
+    <x-ui.field name="name" label="Nama" required><x-ui.input autocomplete="name" :value="old('name', $user->name)" /></x-ui.field>
+    <x-ui.field name="phone" label="Nomor HP" required><x-ui.input type="tel" autocomplete="tel" :value="old('phone', $user->phone)" /></x-ui.field>
+    <div class="sm:col-span-2">
+        <x-ui.field name="email" label="Email" required><x-ui.input type="email" autocomplete="username" :value="old('email', $user->email)" /></x-ui.field>
+        @if ($needsVerification)
+            <p class="mt-2 text-ui">Email Anda belum terverifikasi. <button type="submit" form="send-verification" class="min-h-11 font-semibold text-blau underline">Kirim ulang email verifikasi</button></p>
         @endif
     </div>
-
-    <div class="field">
-        <label for="phone">No. HP</label>
-        <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required autocomplete="tel" placeholder="0812-3456-7890">
-        @error('phone') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="field">
-        <label for="address">Alamat <span style="font-weight:400;color:var(--muted);">(opsional)</span></label>
-        <textarea id="address" name="address" autocomplete="street-address" placeholder="Jalan, nomor, kelurahan, kecamatan">{{ old('address', $user->address) }}</textarea>
-        @error('address') <p class="error">{{ $message }}</p> @enderror
-    </div>
-
-    <button type="submit" class="btn primary">Simpan</button>
+    <x-ui.field name="address" label="Alamat" class="sm:col-span-2"><x-ui.textarea autocomplete="street-address" maxlength="255">{{ old('address', $user->address) }}</x-ui.textarea></x-ui.field>
+    <x-ui.button class="justify-self-start">Simpan data</x-ui.button>
 </form>
 
-@if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-    <form id="send-verification" method="POST" action="{{ route('verification.send') }}"></form>
+@if ($needsVerification)
+    <form id="send-verification" method="POST" action="{{ route('verification.send') }}">@csrf</form>
 @endif

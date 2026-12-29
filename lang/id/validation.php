@@ -95,6 +95,7 @@ return [
         'product_id' => 'Layanan',
         'proof' => 'Bukti transfer',
         'quantity' => 'Berat atau jumlah',
+        'reason' => 'Alasan',
         'status' => 'Status',
     ],
 

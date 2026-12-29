@@ -1,0 +1,99 @@
+/*
+ * Semua gerak di aplikasi: menu, dialog, dropdown, lipatan, dan perpindahan halaman.
+ * Browser yang belum mendukung salah satunya tetap menampilkan hasil akhirnya tanpa gerak.
+ */
+@layer base {
+    :root {
+        --gerak: cubic-bezier(0.32, 0.72, 0, 1);
+        --lama-masuk: 420ms;
+        --lama-keluar: 260ms;
+    }
+}
+
+@layer components {
+    .menu-samping, .fi-sidebar .fi-sidebar-item > .fi-sidebar-item-btn { transition: background-color 160ms, color 160ms; }
+
+    /* Panel menu di HP. Yang di dashboard milik Filament, geraknya disamakan. */
+    .panel-menu {
+        translate: -100% 0;
+        transition: translate var(--lama-keluar) ease-in, display var(--lama-keluar) allow-discrete, overlay var(--lama-keluar) allow-discrete;
+    }
+
+    .panel-menu[open] { translate: 0 0; transition-duration: var(--lama-masuk); transition-timing-function: var(--gerak); }
+
+    @media (max-width: 63.99rem) {
+        .fi-sidebar.fi-main-sidebar { transition: translate var(--lama-keluar) ease-in; }
+        .fi-sidebar.fi-main-sidebar.fi-sidebar-open { transition: translate var(--lama-masuk) var(--gerak); }
+    }
+
+    .dialog {
+        opacity: 0;
+        translate: 0 0.75rem;
+        scale: 0.98;
+        transition: opacity 160ms ease-in, translate 160ms ease-in, scale 160ms ease-in, display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+
+    .dialog[open] { opacity: 1; translate: 0 0; scale: 1; transition-duration: 260ms; transition-timing-function: var(--gerak); }
+
+    :is(.dialog, .panel-menu)::backdrop {
+        opacity: 0;
+        transition: opacity var(--lama-keluar), display var(--lama-keluar) allow-discrete, overlay var(--lama-keluar) allow-discrete;
+    }
+
+    :is(.dialog, .panel-menu)[open]::backdrop { opacity: 1; }
+
+    /* Menu dropdown tumbuh dari tombolnya; arahnya diatur select-menu.js. */
+    .menu-pilihan {
+        opacity: 0;
+        scale: 1 0.94;
+        transition: opacity 120ms ease-in, scale 120ms ease-in, display 120ms allow-discrete, overlay 120ms allow-discrete;
+    }
+
+    .menu-pilihan:popover-open { opacity: 1; scale: 1 1; transition-duration: 200ms; transition-timing-function: var(--gerak); }
+
+    /* Isi yang membuka seperti lipatan. Tingginya mengikuti isi. */
+    .lipat {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        opacity: 0;
+        transition: grid-template-rows 420ms var(--gerak), opacity 260ms, visibility 420ms;
+    }
+
+    .lipat.terbuka { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+    .lipat > * { min-width: 0; min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
+
+    /* Isi yang baru ditambahkan atau ditampilkan x-show. */
+    .muncul { transition: opacity 240ms var(--gerak), translate 240ms var(--gerak), display 240ms allow-discrete; }
+    .muncul[style*="display: none"] { opacity: 0; translate: 0 -0.5rem; }
+
+    @starting-style {
+        .panel-menu[open] { translate: -100% 0; }
+        .dialog[open] { opacity: 0; translate: 0 0.75rem; scale: 0.98; }
+        :is(.dialog, .panel-menu)[open]::backdrop { opacity: 0; }
+        .menu-pilihan:popover-open { opacity: 0; scale: 1 0.94; }
+        .muncul { opacity: 0; translate: 0 -0.5rem; }
+    }
+}
+
+/* Perpindahan halaman: isi melebur, sedangkan menu dan kepala halaman diam di tempat. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    [data-kepala-hp] { view-transition-name: kepala-hp; }
+    [data-menu-bawah] { view-transition-name: menu-bawah; }
+
+    @media (min-width: 64rem) {
+        [data-menu-sisi], .fi-main-sidebar { view-transition-name: menu-sisi; }
+        /* Tanda menu aktif bergeser dari menu lama ke menu yang baru. */
+        [data-menu-sisi] .menu-samping[aria-current="page"], .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { view-transition-name: menu-aktif; }
+    }
+
+    ::view-transition { background: var(--color-katun); }
+    ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--gerak); }
+    ::view-transition-old(root) { animation: halaman-pergi 120ms ease-in both; }
+    ::view-transition-new(root) { animation: halaman-datang 300ms var(--gerak) 60ms both; }
+}
+
+@keyframes halaman-pergi { to { opacity: 0; } }
+@keyframes halaman-datang { from { opacity: 0; translate: 0 8px; } }

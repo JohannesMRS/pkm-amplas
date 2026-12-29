@@ -1,0 +1,84 @@
+/* Landing page "Satu Pita Kain". Pitanya digambar landing.js mengikuti letak isi. */
+@layer components {
+    .landing {
+        overflow-x: clip;
+
+        [id] { scroll-margin-top: 1.5rem; }
+        .lebar { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+        .tautan { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-underline-offset: 4px; }
+        .tautan:hover { text-decoration: underline; }
+        .tombol-kunyit { min-height: 3.5rem; padding-inline: 1.75rem; background: var(--color-kunyit); color: var(--color-tinta); font-size: 1.0625rem; }
+        .tombol-kunyit:hover { background: #F2C45C; }
+    }
+
+    .cerita { position: relative; overflow: clip; }
+
+    .pita-kain { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .pita-kain path { fill: none; stroke: var(--color-kunyit); stroke-linecap: round; }
+
+    .pembuka { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 58rem); background: var(--color-blau); color: var(--color-putih); }
+    .pembuka .isi { position: relative; z-index: 3; padding-block: clamp(2rem, 9vh, 7rem) 3rem; }
+    .pembuka h1 { font-size: clamp(2.75rem, 0.9rem + 7.6vw, 7.75rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.025em; }
+
+    .lipatan-besar { position: absolute; top: 50%; right: 0; width: 43vw; height: clamp(20rem, 36vw, 34rem); translate: 0 -50%; border-radius: 999px 0 0 999px; background: var(--color-blau-tua); }
+    .lipatan-besar i { position: absolute; border-radius: inherit; }
+    .lipatan-besar i:nth-child(1) { inset: 15% 0 15% 14%; background: var(--color-bilas); }
+    .lipatan-besar i:nth-child(2) { inset: 29% 0 29% 27%; background: var(--color-putih); }
+    .lipatan-besar i:nth-child(3) { inset: 46.25% 0 46.25% 46%; background: var(--color-kunyit); }
+    .cerita.tergambar .lipatan-besar i:nth-child(3) { display: none; }
+
+    .cara { position: relative; z-index: 2; padding-block: clamp(7rem, 13vw, 11rem) clamp(7rem, 12vw, 10rem); }
+    .cara > h2 { max-width: 14ch; margin-bottom: clamp(6rem, 10vw, 9rem); }
+    .langkah { display: grid; gap: clamp(7rem, 12vw, 10rem); }
+    .langkah li { display: grid; grid-template-columns: 5fr 4fr; gap: 3rem; align-items: center; padding-right: 16%; }
+    .langkah li:nth-child(even) { grid-template-columns: 4fr 5fr; padding: 0 0 0 16%; }
+    .langkah li:nth-child(even) svg { order: -1; }
+    .langkah svg { width: 100%; max-width: 21rem; height: auto; justify-self: center; }
+    .langkah h3 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+
+    .harga { position: relative; z-index: 2; padding-block: clamp(4rem, 8vw, 7rem); background: var(--color-kunyit); }
+    .layanan { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; margin-inline: -0.75rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-tinta); cursor: pointer; transition: background-color 200ms; }
+    .layanan:hover { background: #F2C45C; }
+    .layanan:has(:checked) { background: var(--color-putih); }
+    .layanan:has(:focus-visible) { outline: 3px solid var(--color-blau); outline-offset: 2px; }
+    .layanan input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--color-blau); outline: none; }
+    .layanan strong { font: 600 clamp(1.125rem, 0.9rem + 1vw, 1.75rem) / 1.2 var(--font-judul); }
+    .layanan .titik { flex: 1; min-width: 0.5rem; border-bottom: 2px dotted; opacity: 0.5; }
+    .harga .petak-nota { background: var(--color-katun); }
+
+    .tombol-geser { flex: none; width: 3rem; height: 3rem; border: 1px solid var(--color-garis-kontrol); border-radius: var(--radius-kontrol); background: var(--color-putih); font-size: 1.375rem; line-height: 1; transition: border-color 200ms, color 200ms; }
+    .tombol-geser:hover { border-color: var(--color-blau); color: var(--color-blau); }
+
+    .fakta { max-width: 18ch; font: 600 clamp(2rem, 1rem + 4.4vw, 5rem) / 1.08 var(--font-judul); letter-spacing: -0.02em; text-wrap: balance; }
+    .fakta strong { color: var(--color-blau); font-weight: 700; }
+
+    .penutup h2 { max-width: 12ch; font-size: clamp(2.5rem, 1.2rem + 5.5vw, 6rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.02em; }
+
+    /* Menu melayang: muncul setelah tombol di pembuka lewat, hilang saat tombol penutup terlihat. */
+    .bilah { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); left: 50%; z-index: 20; display: flex; align-items: center; gap: 0.125rem; padding: 0.375rem; translate: -50% 0; border-radius: 999px; background: var(--color-blau-tua); box-shadow: 0 0 0 1px #5568A0, var(--shadow-overlay); color: var(--color-putih); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; transition: translate 420ms var(--gerak), visibility 420ms; }
+    .bilah.sembunyi { visibility: hidden; translate: -50% 6rem; }
+    .bilah a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: clamp(0.6rem, 3vw, 1.125rem); border-radius: 999px; transition: background-color 160ms; }
+    .bilah a:hover { background: var(--color-blau); }
+    .bilah a[data-pesan] { padding-inline: 1.125rem; background: var(--color-kunyit); color: var(--color-tinta); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .putaran { transform-origin: 130px 114px; animation: putar 9s linear infinite; }
+    }
+
+    @media (max-width: 22.5rem) {
+        .bilah { font-size: 0.875rem; }
+        .bilah a { padding-inline: 0.5rem; }
+        .bilah a[data-pesan] { padding-inline: 0.875rem; }
+    }
+
+    @media (max-width: 47.99rem) {
+        .pembuka { min-height: min(100svh, 50rem); }
+        .pembuka .isi { padding-block: 1.5rem 2rem; }
+        .lipatan-besar { position: relative; top: auto; align-self: flex-end; width: 82vw; height: 13rem; margin-block: auto 2rem; translate: none; }
+        .cara { padding-block: 6rem 5rem; }
+        .cara > h2 { margin-bottom: 3.5rem; padding-left: 3.5rem; }
+        .langkah { gap: 4.5rem; }
+        .langkah li, .langkah li:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem; padding: 0 0 0 3.5rem; }
+        .langkah svg, .langkah li:nth-child(even) svg { order: -1; max-width: 12rem; justify-self: start; }
+    }
+}

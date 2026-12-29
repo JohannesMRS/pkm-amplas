@@ -3,7 +3,7 @@
     $status = [
         'profile-updated' => 'Profil berhasil diperbarui.',
         'password-updated' => 'Password berhasil diperbarui.',
-        'verification-link-sent' => 'Tautan verifikasi baru sudah dikirim ke emailmu.',
+        'verification-link-sent' => 'Tautan verifikasi baru sudah dikirim ke email Anda.',
     ][$status] ?? $status;
 @endphp
 

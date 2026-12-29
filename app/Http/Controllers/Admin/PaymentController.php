@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function index()
+    /**
+     * Proofs that wait for a check, oldest first, followed by the received payments.
+     */
+    public function index(): View
     {
-        $payments = Payment::with('orders.user')
-            ->latest('paid_at')
-            ->paginate(15);
+        $queue = Order::with(['user', 'payments'])->awaitingProofReview()->oldest()->get();
+        $payments = Payment::with('orders.user')->whereNotNull('paid_at')->latest('paid_at')->latest('id')->paginate(15);
 
-        return view('admin.payments.index', compact('payments'));
+        return view('admin.payments.index', compact('queue', 'payments'));
     }
 }
