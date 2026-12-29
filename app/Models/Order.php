@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,18 @@ class Order extends Model
     }
 
     /**
+     * Unpaid orders with a transfer proof that an admin has to compare.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeAwaitingProofReview(Builder $query): void
+    {
+        $query->where('payment_status', 'unpaid')
+            ->where('status', '!=', 'canceled')
+            ->whereHas('payments', fn (Builder $payments) => $payments->awaitingReview());
+    }
+
+    /**
      * What the customer has to do or wait for: 'pay', 'proof_in_review' or nothing.
      */
     public function nextCustomerAction(): ?string
@@ -41,7 +54,15 @@ class Order extends Model
             return null;
         }
 
-        return $this->payments->whereNotNull('proof')->isEmpty() ? 'pay' : 'proof_in_review';
+        return $this->payments->contains(fn (Payment $payment): bool => $payment->isAwaitingReview()) ? 'proof_in_review' : 'pay';
+    }
+
+    /**
+     * Why the last proof was refused, as long as the customer still has to send a better one.
+     */
+    public function proofRejectionReason(): ?string
+    {
+        return $this->nextCustomerAction() === 'pay' ? $this->payments->sortBy('id')->last()?->proof_rejection_reason : null;
     }
 
     public function user(): BelongsTo

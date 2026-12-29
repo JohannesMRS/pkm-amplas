@@ -1,10 +1,10 @@
-@props(['order', 'eyebrow' => null])
+@props(['order', 'eyebrow' => null, 'title' => null])
 
 @php
     use App\Enums\OrderStatus;
 
     $status = OrderStatus::from($order->status);
-    $sentence = match ($status) {
+    $title ??= match ($status) {
         OrderStatus::Completed => 'Cucian Anda sudah selesai',
         OrderStatus::Canceled => 'Pesanan ini dibatalkan',
         default => 'Cucian Anda '.lcfirst($status->label()),
@@ -18,7 +18,7 @@
     @if ($eyebrow)
         <p class="max-w-[60%] text-ui text-bilas wrap-anywhere">{{ $eyebrow }}</p>
     @endif
-    <h1 id="judul-cucian" class="mt-16 max-w-[14ch] text-h1 {{ $eyebrow ? 'sm:mt-1' : 'sm:mt-0' }}">{{ $sentence }}</h1>
+    <h1 id="judul-cucian" class="mt-16 max-w-[14ch] text-h1 wrap-anywhere {{ $eyebrow ? 'sm:mt-1' : 'sm:mt-0' }}">{{ $title }}</h1>
     <dl class="mt-6 mb-8 flex flex-wrap gap-x-10 gap-y-4 text-ui">
         <div>
             <dt class="text-bilas">{{ $isWaiting ? 'Jadwal jemput' : 'Jadwal antar' }}</dt>

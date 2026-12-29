@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\OrderWorkflow;
 use App\Services\Pricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -114,25 +115,14 @@ class OrderController extends Controller
     }
 
     // Customer hanya boleh membatalkan pesanan miliknya yang masih pending
-    public function cancel(Order $order)
+    public function cancel(Order $order, OrderWorkflow $workflow)
     {
         $this->authorizeOwner($order);
 
-        if ($order->status !== 'pending') {
-            return back()->withErrors(['cancel' => 'Pesanan yang sudah diproses tidak dapat dibatalkan.']);
-        }
-
-        DB::transaction(function () use ($order) {
-            $order->update(['status' => 'canceled']);
-
-            $order->order_status_histories()->create([
-                'status' => 'canceled',
-                'changed_by' => auth()->id(),
-            ]);
-        });
+        $workflow->cancelByCustomer($order, auth()->user());
 
         return redirect()
-            ->route('customer.orders.index')
+            ->route('customer.orders.index', ['tab' => 'riwayat'])
             ->with('status', "Pesanan {$order->order_numbers} dibatalkan.");
     }
 
@@ -149,25 +139,15 @@ class OrderController extends Controller
             return back()->withErrors(['proof' => 'Pesanan ini belum bisa dibayar.']);
         }
 
-        $path = $request->file('proof')->store('payment-proofs', 'public');
-        $payment = $order->payments()->latest()->first();
+        $path = $request->file('proof')->store('payment-proofs', 'local');
+        $payment = $order->payments()->latest('id')->first() ?? $order->payments()->make();
+        $oldProof = $payment->proof;
 
-        if ($payment) {
-            if ($payment->proof) {
-                Storage::disk('public')->delete($payment->proof);
-            }
+        $payment->fill(['amount' => $order->total_price, 'method' => 'transfer', 'proof' => $path, 'proof_rejected_at' => null, 'proof_rejection_reason' => null])->save();
 
-            $payment->update([
-                'amount' => $order->total_price,
-                'method' => 'transfer',
-                'proof' => $path,
-            ]);
-        } else {
-            $order->payments()->create([
-                'amount' => $order->total_price,
-                'method' => 'transfer',
-                'proof' => $path,
-            ]);
+        if ($oldProof) {
+            Storage::disk('local')->delete($oldProof);
+            Storage::disk('public')->delete($oldProof);
         }
 
         return back()->with('status', 'Bukti pembayaran terkirim. Admin akan segera mengonfirmasi.');

@@ -34,7 +34,7 @@
             @include('layouts.partials.sidebar-footer')
         </aside>
 
-        <main id="konten" tabindex="-1" class="min-w-0 max-w-admin px-5 py-6 outline-none lg:px-10 lg:py-8">
+        <main id="konten" tabindex="-1" class="min-w-0 max-w-admin p-5 outline-none lg:p-6">
             @if (config('laundry.is_placeholder'))
                 <x-ui.notice tone="kunyit" class="mb-6"><strong>Data usaha belum diisi.</strong> Rekening, WhatsApp, dan alamat cabang masih contoh.</x-ui.notice>
             @endif

@@ -31,7 +31,7 @@
                     @foreach ($bills as $bill)
                         <li class="border-b border-dashed border-garis-kontrol">
                             <a href="{{ route('customer.orders.show', $bill) }}" class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-2 text-ui hover:text-blau">
-                                <span><span class="angka block text-caption text-tinta-pudar">{{ $bill->order_numbers }}</span><span class="angka font-semibold">{{ Rupiah::format($bill->total_price) }}</span></span>
+                                <span><span class="angka block text-caption text-tinta-pudar">{{ $bill->order_numbers }}</span><span class="angka font-semibold">{{ Rupiah::format($bill->total_price) }}</span>@if ($bill->proofRejectionReason())<span class="block font-semibold text-bata">Bukti ditolak, kirim ulang</span>@endif</span>
                                 <span class="flex items-center gap-1 font-semibold text-blau">Bayar<x-ui.icon name="arrow-right" class="size-4" /></span>
                             </a>
                         </li>

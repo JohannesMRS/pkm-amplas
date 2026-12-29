@@ -1,55 +1,27 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Karyawan')
+@section('title', 'Karyawan')
+@section('modern', '1')
 
 @section('content')
-<div class="wrap">
-    <div class="pagehead">
-        <h1>Data Karyawan</h1>
-        <p>Daftar staf yang bertugas di operasional laundry.</p>
-    </div>
+<div class="bento">
+    <x-brand.kepala title="Karyawan" class="md:col-span-12 xl:col-span-7">{{ $employees->total() }} karyawan{{ $search !== '' ? ' cocok dengan pencarian' : ' punya akses ke halaman admin' }}.</x-brand.kepala>
+    @include('admin.people._search', ['action' => route('admin.employees.index'), 'class' => 'md:col-span-12 xl:col-span-5'])
 
-    <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nama</th>
-                    <th>Jabatan</th>
-                    <th>No. HP</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($employees as $employee)
-                    <tr>
-                        <td>{{ $employee->name }}</td>
-                        <td>{{ $employee->role }}</td>
-                        <td>{{ $employee->phone ?: '—' }}</td>
-                        <td>{{ $employee->email }}</td>
-                        <td>
-                            {{-- <span class="badge" data-s="{{ $employee->is_active ? 'ready' : 'pending' }}">
-                                {{ $employee->is_active }}
-                            </span> --}}
-
-                            @if ($employee->is_active)
-                                <span class = "badge bg-green-300 text-gray-600" >Aktif</span>
-                            @else
-                                <span class = "badge bg-red-300 text-gray-600">Tidak Aktif</span>
-                            @endif
-                        </td>
-                        <td style="text-align:right;white-space:nowrap;">
-                            <a href="{{ route('admin.employees.show', $employee) }}" class="btn">Detail</a>
-                            <a href="{{ route('admin.employees.edit', $employee) }}" class="btn">Edit</a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">Belum ada data karyawan</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="pagination">{{ $employees->links() }}</div>
+    @forelse ($employees as $employee)
+        <article class="petak flex flex-col md:col-span-6 xl:col-span-4">
+            <div class="flex items-start justify-between gap-3">
+                <h2 class="min-w-0 text-h2 wrap-anywhere"><a href="{{ route('admin.employees.show', $employee) }}" class="hover:text-blau hover:underline">{{ $employee->name }}</a></h2>
+                <x-ui.account-status :active="$employee->is_active" class="shrink-0" />
+            </div>
+            <p class="mt-2 text-ui wrap-anywhere">{{ $employee->email }}</p>
+            <p class="angka text-ui text-tinta-pudar">{{ $employee->phone ?: 'Nomor HP belum diisi' }}</p>
+            <div class="mt-auto pt-5"><x-ui.button variant="secondary" :href="route('admin.employees.edit', $employee)" aria-label="Ubah data {{ $employee->name }}">Ubah data</x-ui.button></div>
+        </article>
+    @empty
+        <section class="petak md:col-span-12"><p class="font-judul text-h3">Tidak ada karyawan yang cocok</p></section>
+    @endforelse
 </div>
+
+<x-ui.pagination :paginator="$employees" />
 @endsection

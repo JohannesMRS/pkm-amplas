@@ -10,9 +10,16 @@ class Order_status_history extends Model
     protected $fillable = [
         'id',
         'status',
-        'changed_by'
+        'changed_by',
     ];
-    public function orders(): BelongsTo{
+
+    public function changer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    public function orders(): BelongsTo
+    {
         return $this->belongsTo(Order::class);
     }
 }

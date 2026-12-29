@@ -69,7 +69,7 @@
                 <ul class="mt-2">
                     @foreach ($late->take(3) as $order)
                         <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-garis py-2.5 text-ui">
-                            <span class="min-w-0"><strong class="block font-semibold wrap-anywhere">{{ $order->user?->name ?? 'Pelanggan terhapus' }}</strong><span class="angka text-caption text-tinta-pudar">{{ $order->order_numbers }}</span></span>
+                            <span class="min-w-0"><a href="{{ route('admin.orders.show', $order) }}" class="flex min-h-11 items-center font-semibold wrap-anywhere hover:text-blau hover:underline">{{ $order->user?->name ?? 'Pelanggan terhapus' }}</a><span class="angka text-caption text-tinta-pudar">{{ $order->order_numbers }}</span></span>
                             <span class="text-caption font-semibold text-bata">Terlambat {{ $order->days_late }} hari</span>
                         </li>
                     @endforeach

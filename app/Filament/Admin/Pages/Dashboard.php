@@ -39,7 +39,7 @@ class Dashboard extends BaseDashboard
             'pickups' => Order::with('user')->where('status', 'pending')->whereDate('pickup_date', today())->oldest()->get(),
             'deliveries' => Order::with('user')->whereIn('status', ['proccessing', 'ready'])->whereDate('delivery_date', today())->oldest()->get(),
             'late' => $this->lateOrders(),
-            'proofCount' => $this->ordersWithUnconfirmedProof(),
+            'proofCount' => Order::awaitingProofReview()->count(),
             'pendingCount' => (int) ($statusCounts['pending'] ?? 0),
             'processingCount' => (int) ($statusCounts['proccessing'] ?? 0),
             'readyCount' => (int) ($statusCounts['ready'] ?? 0),
@@ -67,21 +67,13 @@ class Dashboard extends BaseDashboard
             ->values();
     }
 
-    private function ordersWithUnconfirmedProof(): int
-    {
-        return Order::where('payment_status', 'unpaid')
-            ->where('status', '!=', 'canceled')
-            ->whereHas('payments', fn (Builder $query) => $query->whereNotNull('proof')->whereNull('paid_at'))
-            ->count();
-    }
-
     /**
      * @return Collection<int, array{day: string, date: string, amount: float}>
      */
     private function revenueOfTheLastSevenDays(): Collection
     {
-        $payments = Payment::where('paid_at', '>=', today()->subDays(6))->where('paid_at', '<', today()->addDay())->get(['amount', 'paid_at'])
-            ->groupBy(fn (Payment $payment): string => substr((string) $payment->paid_at, 0, 10));
+        $payments = Payment::revenue()->where('paid_at', '>=', today()->subDays(6))->where('paid_at', '<', today()->addDay())->get(['amount', 'paid_at'])
+            ->groupBy(fn (Payment $payment): string => $payment->paid_at->toDateString());
 
         return collect(range(6, 0))->map(function (int $daysAgo) use ($payments): array {
             $date = today()->subDays($daysAgo);

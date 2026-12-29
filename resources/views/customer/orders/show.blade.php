@@ -8,6 +8,7 @@
 
     $action = $order->nextCustomerAction();
     $payment = $order->payments->last();
+    $rejection = $order->proofRejectionReason();
     $isExample = config('laundry.is_placeholder');
     $lines = $order->orderDetails->map(fn ($detail) => [
         'name' => $detail->products?->name ?? 'Layanan terhapus',
@@ -72,8 +73,11 @@
             </div>
             <form method="POST" action="{{ route('customer.orders.paymentProof', $order) }}" enctype="multipart/form-data" class="grid content-start gap-4 rounded-2xl bg-putih p-5">
                 @csrf
+                @if ($rejection)
+                    <x-ui.notice tone="bata"><strong class="block">Bukti ditolak</strong><span class="wrap-anywhere">{{ $rejection }}</span><span class="mt-1 block">Kirim bukti yang benar di bawah ini.</span></x-ui.notice>
+                @endif
                 @if ($payment?->proof)
-                    <a href="{{ asset('storage/'.$payment->proof) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center gap-2 text-ui font-semibold text-blau hover:text-blau-tua"><x-ui.icon name="eye" />Lihat bukti yang sudah dikirim</a>
+                    <a href="{{ route('orders.proof', $order) }}" target="_blank" rel="noopener" class="flex min-h-11 items-center gap-2 text-ui font-semibold text-blau hover:text-blau-tua"><x-ui.icon name="eye" />Lihat bukti yang sudah dikirim</a>
                 @endif
                 <x-ui.field name="proof" :label="$payment?->proof ? 'Ganti bukti transfer' : 'Bukti transfer'" hint="JPG, PNG, atau PDF, maksimal 2 MB." required>
                     <x-ui.file accept=".jpg,.jpeg,.png,.pdf" />

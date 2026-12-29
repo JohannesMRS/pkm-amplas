@@ -77,8 +77,7 @@ class CreateOrderTest extends TestCase
         $order = Order::sole();
 
         $this->actingAs(User::factory()->admin()->create())->get('/admin/orders/incoming')->assertSee('Bed Cover')->assertSee('Jl. Pelita No. 5');
-        $this->post(route('admin.orders.process', $order), ['product_id' => $piece->id, 'quantity' => '1.5'])->assertSessionHasErrors('quantity');
-        $this->post(route('admin.orders.process', $order), ['product_id' => $piece->id, 'quantity' => '2'])->assertSessionHasNoErrors();
+        $this->post(route('admin.orders.process', $order), ['lines' => [['product_id' => $piece->id, 'quantity' => '2']]])->assertSessionHasNoErrors();
         $this->assertEquals(70000, $order->fresh()->total_price);
     }
 

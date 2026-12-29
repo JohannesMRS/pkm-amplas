@@ -33,13 +33,13 @@ class Dashboard extends BaseDashboard
     {
         $userId = auth()->id();
         $active = Order::where('user_id', $userId)->whereIn('status', ['pending', 'proccessing', 'ready'])->latest()->latest('id')->get();
-        $waitingForReview = fn (Builder $query) => $query->whereNotNull('proof')->whereNull('paid_at');
+        $waitingForReview = fn (Builder $query) => $query->awaitingReview();
         $unpaid = Order::where('user_id', $userId)->where('payment_status', 'unpaid')->where('status', '!=', 'canceled')->where('total_price', '>', 0);
 
         return [
             'current' => $active->first(),
             'others' => $active->slice(1)->values(),
-            'bills' => (clone $unpaid)->whereDoesntHave('payments', $waitingForReview)->oldest()->get(),
+            'bills' => (clone $unpaid)->with('payments')->whereDoesntHave('payments', $waitingForReview)->oldest()->get(),
             'inReview' => (clone $unpaid)->whereHas('payments', $waitingForReview)->count(),
             'completedCount' => Order::where('user_id', $userId)->where('status', 'completed')->count(),
             'address' => Address::where('user_id', $userId)->orderByRaw('COALESCE(is_primary, false) DESC')->latest()->first(),

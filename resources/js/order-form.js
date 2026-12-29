@@ -1,3 +1,5 @@
+import { ESTIMATE_FAILED, fetchEstimate } from './price-estimate';
+
 // Form pesanan: nota ikut berubah. Harga selalu dihitung server supaya hanya ada satu rumus.
 export default ({ url, product, quantity, pickup, delivery, services }) => ({
     product,
@@ -40,22 +42,20 @@ export default ({ url, product, quantity, pickup, delivery, services }) => ({
         this.request = request;
 
         try {
-            const query = new URLSearchParams({ product_id: this.product, quantity: this.quantity });
-            const response = await fetch(`${url}?${query}`, { signal: request.signal, headers: { Accept: 'application/json' } });
-            const data = await response.json();
+            const result = await fetchEstimate(url, [{ product_id: this.product, quantity: this.quantity }], request.signal);
 
             if (request.signal.aborted) {
                 return;
             }
 
-            if (response.ok) {
-                this.total = data.formatted;
+            if (result.ok) {
+                this.total = result.total;
             } else {
-                this.message = data.errors?.quantity?.[0] ?? 'Perkiraan belum bisa dihitung. Pesanan tetap bisa dikirim.';
+                this.message = result.message;
             }
         } catch (error) {
             if (error.name !== 'AbortError') {
-                this.message = 'Perkiraan belum bisa dihitung. Pesanan tetap bisa dikirim.';
+                this.message = ESTIMATE_FAILED;
             }
         }
     },

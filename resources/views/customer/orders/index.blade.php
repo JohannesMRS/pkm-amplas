@@ -54,7 +54,7 @@
                 </div>
                 <div class="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
                     <p>
-                        <span class="block text-caption text-tinta-pudar">{{ match ($order->nextCustomerAction()) { 'pay' => 'Perlu dibayar', 'proof_in_review' => 'Bukti sedang dicek', default => 'Total' } }}</span>
+                        <span class="block text-caption text-tinta-pudar">{{ match ($order->nextCustomerAction()) { 'pay' => $order->proofRejectionReason() ? 'Bukti ditolak, kirim ulang' : 'Perlu dibayar', 'proof_in_review' => 'Bukti sedang dicek', default => 'Total' } }}</span>
                         <span class="angka font-judul text-h3">{{ $order->total_price > 0 ? Rupiah::format($order->total_price) : 'Menunggu ditimbang' }}</span>
                     </p>
                     @if ($order->nextCustomerAction() === 'pay')

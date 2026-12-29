@@ -17,3 +17,6 @@ php artisan view:cache
 # 4. Storage Link & Jalankan Migrasi Database
 php artisan storage:link || true
 php artisan migrate --force
+
+# 5. Pindahkan bukti transfer lama ke penyimpanan privat (aman dijalankan berulang)
+php artisan payments:privatize-proofs

@@ -8,6 +8,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -51,6 +52,19 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->role === $panel->getId();
+    }
+
+    /**
+     * Finds people by a part of their name, email or phone number.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        $query->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+            ->whereLike('name', "%{$search}%")
+            ->orWhereLike('email', "%{$search}%")
+            ->orWhereLike('phone', "%{$search}%")));
     }
 
     public function orders(): HasMany

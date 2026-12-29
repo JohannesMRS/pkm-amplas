@@ -1,60 +1,53 @@
 @extends('layouts.admin')
 
-@section('title', 'Pesanan Masuk')
+@section('title', 'Pesanan masuk')
+@section('modern', '1')
+
+@php($opened = (int) old('order_id', request('pesanan', $orders->first()?->id)))
 
 @section('content')
-<div class="wrap">
-    <div class="pagehead">
-        <h1>Pesanan Masuk</h1>
-        <p>Pesanan baru dari pelanggan yang menunggu dijemput, ditimbang, dan diberi harga.</p>
-    </div>
+<div class="bento">
+    <x-brand.kepala title="Pesanan masuk" class="md:col-span-12 xl:col-span-8">
+        {{ $orders->total() > 0 ? "{$orders->total()} pesanan menunggu dijemput dan ditimbang. Jadwal terdekat di atas." : 'Semua pesanan sudah ditimbang.' }}
+    </x-brand.kepala>
 
-    <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>No. Pesanan</th>
-                    <th>Pelanggan</th>
-                    <th>Jadwal Jemput</th>
-                    <th>Layanan, alamat, catatan</th>
-                    <th style="min-width:260px;">Timbang &amp; Tentukan Harga</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($orders as $order)
-                    <tr>
-                        <td class="mono">{{ $order->order_numbers }}</td>
-                        <td>{{ $order->user->name }}</td>
-                        <td>{{ \Carbon\Carbon::parse($order->pickup_date)->translatedFormat('d M Y') }}</td>
-                        <td>
-                            @if ($order->product)
-                                <b>{{ $order->product->name }}</b>@if ($order->estimated_quantity), perkiraan {{ str_replace('.', ',', $order->estimated_quantity) }} {{ $order->product->unit }}@endif<br>
-                            @endif
-                            @if ($order->pickup_address)
-                                {{ $order->pickup_label }}: {{ $order->pickup_address }}<br>
-                            @endif
-                            {{ $order->note ?: ($order->product ? '' : '—') }}
-                        </td>
-                        <td>
-                            <form method="POST" action="{{ route('admin.orders.process', $order) }}" style="display:flex;gap:6px;">
-                                @csrf
-                                <select name="product_id" required>
-                                    @foreach($products as $product)
-                                        <option value="{{ $product->id }}" @selected($order->product_id === $product->id)>{{ $product->name }} ({{ $product->priceLabel() }})</option>
-                                    @endforeach
-                                </select>
-                                <input type="number" name="quantity" step="0.1" min="0.1" placeholder="Jumlah" aria-label="Berat atau jumlah" value="{{ $order->estimated_quantity }}" style="width:80px;" required>
-                                <button type="submit" class="btn primary">Proses</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">Tidak ada pesanan baru</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <section aria-labelledby="judul-harga" class="petak petak-kunyit md:col-span-12 xl:col-span-4">
+        <h2 id="judul-harga" class="text-h3">Cara hitung kiloan</h2>
+        <p class="mt-2 text-ui">Satu harga sampai <strong>{{ config('laundry.min_weight') }} kg</strong>, lalu tambah <strong>{{ \App\Support\Rupiah::format(config('laundry.extra_rate_per_kg')) }}</strong> per kg.</p>
+        <p class="mt-2 text-ui">Ada selimut atau jas di dalamnya? Pakai "Tambah satuan".</p>
+    </section>
 
-    <div class="pagination">{{ $orders->links() }}</div>
+    @if ($orders->isEmpty())
+        <section class="petak petak-bilas md:col-span-12">
+            <h2 class="text-h2">Tidak ada yang perlu ditimbang</h2>
+            <p class="mt-2">Pesanan baru dari pelanggan akan muncul di sini.</p>
+        </section>
+    @endif
+
+    @foreach ($orders as $order)
+        @php($daysLate = (int) max(0, $order->pickup_date->diffInDays(today())))
+        <article class="petak md:col-span-12" x-data="{ buka: @js($opened === $order->id) }" aria-labelledby="pesanan-{{ $order->id }}">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div class="min-w-0">
+                    <h2 id="pesanan-{{ $order->id }}" class="text-h2 wrap-anywhere">{{ $order->user->name }}</h2>
+                    <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-tinta-pudar">
+                        <span>Jemput {{ $order->pickup_date->isToday() ? 'hari ini' : $order->pickup_date->translatedFormat('l, j F') }}</span>
+                        @if ($daysLate > 0)<span class="font-semibold text-bata">Terlambat {{ $daysLate }} hari</span>@endif
+                        @if ($order->product)<span>{{ $order->product->name }}</span>@endif
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <x-order.number :value="$order->order_numbers" />
+                    <button type="button" x-on:click="buka = !buka" x-bind:aria-expanded="buka.toString()" aria-controls="timbang-{{ $order->id }}" class="tombol tombol-utama"><x-ui.icon name="scales" x-show="!buka" /><span x-text="buka ? 'Tutup' : 'Timbang'">Timbang</span></button>
+                </div>
+            </div>
+            <div id="timbang-{{ $order->id }}" x-show="buka" @unless ($opened === $order->id) x-cloak @endunless class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+                <x-order.pickup :order="$order" />
+                @include('admin.orders._weigh-panel')
+            </div>
+        </article>
+    @endforeach
 </div>
+
+<x-ui.pagination :paginator="$orders" />
 @endsection

@@ -11,14 +11,14 @@ use Illuminate\Support\HtmlString;
 class PanelMenu
 {
     /**
-     * @return array<string, list<array{label: string, icon: string, route: string, active: string}>>
+     * @return array<string, list<array{label: string, icon: string, route: string, active: string|list<string>}>>
      */
     public static function admin(): array
     {
         return [
             'Pesanan' => [
                 ['label' => 'Pesanan masuk', 'icon' => 'scales', 'route' => 'admin.orders.incoming', 'active' => 'admin.orders.incoming'],
-                ['label' => 'Transaksi', 'icon' => 'list', 'route' => 'admin.orders.index', 'active' => 'admin.orders.index'],
+                ['label' => 'Transaksi', 'icon' => 'list', 'route' => 'admin.orders.index', 'active' => ['admin.orders.index', 'admin.orders.show']],
             ],
             'Keuangan' => [
                 ['label' => 'Pembayaran', 'icon' => 'credit-card', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*'],
@@ -33,7 +33,7 @@ class PanelMenu
     }
 
     /**
-     * @return array<string, list<array{label: string, icon: string, route: string, active: string}>>
+     * @return array<string, list<array{label: string, icon: string, route: string, active: string|list<string>}>>
      */
     public static function customer(): array
     {
@@ -50,7 +50,7 @@ class PanelMenu
     }
 
     /**
-     * @param  array<string, list<array{label: string, icon: string, route: string, active: string}>>  $groups
+     * @param  array<string, list<array{label: string, icon: string, route: string, active: string|list<string>}>>  $groups
      * @return list<NavigationItem>
      */
     public static function toNavigationItems(array $groups): array
