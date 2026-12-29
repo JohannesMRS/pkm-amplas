@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('title', 'Pesanan masuk')
-@section('modern', '1')
 
 @php($opened = (int) old('order_id', request('pesanan', $orders->first()?->id)))
 

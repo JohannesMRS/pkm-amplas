@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('title', 'Pengeluaran')
-@section('modern', '1')
 
 @php
     use App\Support\Rupiah;

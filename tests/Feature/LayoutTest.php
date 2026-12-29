@@ -70,26 +70,14 @@ class LayoutTest extends TestCase
             ->assertDontSee('profile-updated');
     }
 
-    public function test_converted_pages_no_longer_load_the_old_stylesheet(): void
-    {
-        $this->actingAsAdmin();
-        $page = "@extends('layouts.admin') @section('content') Isi @endsection";
-
-        $this->withViewErrors([]);
-        $this->blade($page)->assertSee('admin/style.css', false);
-        $this->blade("{$page} @section('modern', '1')")->assertDontSee('admin/style.css', false);
-    }
-
-    public function test_public_and_auth_layouts_render_for_guests(): void
+    public function test_account_layout_renders_for_guests(): void
     {
         $this->withViewErrors([]);
 
-        foreach (['public', 'auth'] as $layout) {
-            $this->blade("@extends('layouts.{$layout}') @section('title', 'Masuk') @section('content') Isi halaman @endsection")
-                ->assertSee('<title>Masuk · Laundry Berkah</title>', false)
-                ->assertSee('Isi halaman')
-                ->assertSee('Lewati ke konten');
-        }
+        $this->blade("@extends('layouts.auth') @section('title', 'Masuk') @section('content') Isi halaman @endsection")
+            ->assertSee('<title>Masuk · Laundry Berkah</title>', false)
+            ->assertSee('Isi halaman')
+            ->assertSee('Lewati ke konten');
     }
 
     public function test_every_customer_page_opens_with_the_dashboard_look(): void
@@ -97,7 +85,7 @@ class LayoutTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         foreach (['/customer/orders', '/customer/orders?tab=riwayat', '/customer/orders/create', '/customer/addresses', '/profile'] as $url) {
-            $this->get($url)->assertOk()->assertSee('petak-blau', false)->assertDontSee('style.css', false);
+            $this->get($url)->assertOk()->assertSee('petak-blau', false);
         }
     }
 

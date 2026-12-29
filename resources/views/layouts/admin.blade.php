@@ -3,9 +3,6 @@
 <head>
     @include('layouts.partials.head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @unless (View::hasSection('modern'))
-        <link rel="stylesheet" href="{{ asset('lama/admin/style.css') }}">
-    @endunless
     @stack('styles')
 </head>
 <body class="rapat">

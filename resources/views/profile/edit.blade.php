@@ -1,7 +1,6 @@
 @extends($user->role === 'admin' ? 'layouts.admin' : 'layouts.customer')
 
 @section('title', 'Profil')
-@section('modern', '1')
 
 @section('content')
 <div class="bento">

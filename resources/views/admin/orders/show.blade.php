@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('title', 'Pesanan '.$order->order_numbers)
-@section('modern', '1')
 
 @php
     use App\Enums\OrderStatus;

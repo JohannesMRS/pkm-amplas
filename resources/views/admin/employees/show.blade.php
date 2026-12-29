@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('title', $employee->name)
-@section('modern', '1')
 
 @section('content')
 <div class="bento">

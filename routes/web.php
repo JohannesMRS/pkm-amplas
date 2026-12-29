@@ -87,8 +87,3 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
 });
 
 require __DIR__.'/auth.php';
-
-if (app()->isLocal()) {
-    Route::view('/panduan', 'panduan.index')->name('panduan');
-    Route::view('/panduan/akun', 'panduan.akun')->name('panduan.akun');
-}
