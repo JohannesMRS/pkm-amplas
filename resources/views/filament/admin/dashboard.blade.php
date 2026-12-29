@@ -14,7 +14,7 @@
 
 <x-filament-panels::page>
     @if (config('laundry.is_placeholder'))
-        <x-ui.notice tone="kunyit"><strong>Data usaha belum diisi.</strong> Rekening, WhatsApp, dan alamat cabang masih contoh.</x-ui.notice>
+        <x-ui.notice tone="kunyit" class="-mb-2"><strong>Data usaha belum diisi.</strong> Rekening, WhatsApp, dan alamat cabang masih contoh.</x-ui.notice>
     @endif
 
     <div class="bento">

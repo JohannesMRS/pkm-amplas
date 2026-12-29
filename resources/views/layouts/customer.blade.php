@@ -11,12 +11,10 @@
 <body class="max-lg:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
     @include('layouts.partials.skip-link')
 
-    <header class="border-b border-garis bg-putih px-5 py-2.5 lg:hidden">
-        <x-brand.logo :href="route('customer.dashboard')" />
-    </header>
+    @include('layouts.partials.mobile-header', ['home' => route('customer.dashboard')])
 
     <div class="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-    <aside class="sticky top-0 flex h-dvh flex-col bg-blau-tua max-lg:hidden">
+    <aside data-menu-sisi class="sticky top-0 flex h-dvh flex-col bg-blau-tua max-lg:hidden">
         <a href="{{ route('customer.dashboard') }}" class="di-atas-blau mx-7 my-4 flex h-10">@include('filament.partials.brand')</a>
         @include('layouts.partials.sidebar-nav', ['home' => ['label' => 'Beranda', 'route' => 'customer.dashboard'], 'groups' => \App\Support\PanelMenu::customer()])
         @include('layouts.partials.sidebar-footer')

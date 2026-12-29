@@ -55,11 +55,11 @@ class FinanceTest extends TestCase
     public function test_expense_accepts_thousand_separators_and_totals_this_month(): void
     {
         $this->expense('Sewa', 500000, '2026-11-20 08:00:00');
-        $this->post(route('admin.expenses.store'), ['category' => 'Deterjen', 'amount' => 'Rp 45.000'])->assertSessionHasNoErrors();
-        $this->post(route('admin.expenses.store'), ['category' => 'Listrik', 'amount' => '1250000'])->assertSessionHasNoErrors();
+        $this->post(route('admin.expenses.store'), ['category' => 'Deterjen', 'amount' => 'Rp 45.000', 'note' => 'Deterjen cair'])->assertSessionHasNoErrors();
+        $this->post(route('admin.expenses.store'), ['category' => 'Listrik', 'amount' => '1250000', 'note' => 'Token Desember'])->assertSessionHasNoErrors();
 
         $this->assertEquals(45000, Expense::firstWhere('category', 'Deterjen')->amount);
-        $this->get(route('admin.expenses.index'))->assertViewHas('monthTotal', 1295000)->assertSee('Rp1.295.000')->assertSee('Sewa');
+        $this->get(route('admin.expenses.index'))->assertViewHas('monthTotal', 1295000)->assertSee('Rp1.295.000')->assertSee('Token Desember');
     }
 
     #[TestWith(['45.5'])]
@@ -68,8 +68,71 @@ class FinanceTest extends TestCase
     #[TestWith(['99999999999'])]
     public function test_unclear_expense_amounts_are_refused(string $amount): void
     {
-        $this->post(route('admin.expenses.store'), ['category' => 'Deterjen', 'amount' => $amount])->assertSessionHasErrors('amount');
+        $this->post(route('admin.expenses.store'), ['category' => 'Deterjen', 'amount' => $amount, 'note' => 'Deterjen cair'])->assertSessionHasErrors('amount');
         $this->assertSame(0, Expense::count());
+    }
+
+    public function test_expense_can_be_corrected_without_moving_to_another_month(): void
+    {
+        $this->expense('Listrk', 450000, '2026-11-20 08:00:00');
+        $expense = Expense::sole();
+        $this->get(route('admin.expenses.index'))->assertSee(route('admin.expenses.edit', $expense));
+        $this->get(route('admin.expenses.edit', $expense))->assertOk()->assertSee('Listrk')->assertSee('450.000');
+
+        $this->patch(route('admin.expenses.update', $expense), ['category' => 'Listrik', 'amount' => '45.5', 'note' => 'Token'])->assertSessionHasErrors('amount');
+        $this->patch(route('admin.expenses.update', $expense), ['category' => 'Listrik', 'amount' => '45.000', 'note' => 'Token'])->assertRedirect(route('admin.expenses.index'));
+
+        $expense->refresh();
+        $this->assertSame(['Listrik', 45000.0, 'Token', '2026-11'], [$expense->category, (float) $expense->amount, $expense->note, $expense->created_at->format('Y-m')]);
+    }
+
+    public function test_category_comes_from_the_list_and_a_title_is_required(): void
+    {
+        $this->post(route('admin.expenses.store'), ['category' => 'Asal', 'amount' => '45000'])->assertSessionHasErrors(['category', 'note']);
+        $this->assertSame(0, Expense::count());
+    }
+
+    public function test_other_category_must_be_named_and_is_stored_by_that_name(): void
+    {
+        $data = ['category' => 'Lainnya', 'amount' => '5.000', 'note' => 'Parkir pasar'];
+        $this->post(route('admin.expenses.store'), $data)->assertSessionHasErrors('custom_category');
+        $this->post(route('admin.expenses.store'), $data + ['custom_category' => 'lainnya'])->assertSessionHasErrors('custom_category');
+        $this->assertSame(0, Expense::count());
+
+        foreach (['Parkir', ' parkir ', 'listrik'] as $name) {
+            $this->post(route('admin.expenses.store'), $data + ['custom_category' => $name])->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(['Parkir', 'Parkir', 'Listrik'], Expense::orderBy('id')->pluck('category')->all());
+    }
+
+    public function test_name_of_another_category_is_ignored_when_a_listed_one_is_chosen(): void
+    {
+        $this->post(route('admin.expenses.store'), ['category' => 'Gas', 'custom_category' => 'Parkir', 'amount' => '5.000', 'note' => 'Isi ulang'])->assertSessionHasNoErrors();
+        $this->assertSame('Gas', Expense::sole()->category);
+    }
+
+    public function test_own_category_is_filled_in_again_when_edited(): void
+    {
+        $this->expense('Kategori lama', 45000, '2026-12-05 08:00:00');
+        $expense = Expense::sole();
+
+        $this->get(route('admin.expenses.edit', $expense))->assertSee('value="Kategori lama"', false);
+        $this->patch(route('admin.expenses.update', $expense), ['category' => 'Lainnya', 'custom_category' => 'Kategori lama', 'amount' => '50.000', 'note' => 'Beli ember'])->assertSessionHasNoErrors();
+        $this->assertSame('Kategori lama', $expense->fresh()->category);
+    }
+
+    public function test_expense_can_be_deleted_by_admins_only(): void
+    {
+        $this->expense('Listrik', 45000, '2026-12-05 08:00:00');
+        $expense = Expense::sole();
+
+        $this->delete(route('admin.expenses.destroy', $expense))->assertRedirect(route('admin.expenses.index'));
+        $this->assertModelMissing($expense);
+
+        $this->expense('Gas', 45000, '2026-12-05 08:00:00');
+        $this->actingAs(User::factory()->create())->delete(route('admin.expenses.destroy', Expense::sole()))->assertForbidden();
+        $this->assertSame(1, Expense::count());
     }
 
     private function payment(int $amount, string $paidAt, ?string $refundedAt = null): void

@@ -19,12 +19,12 @@
             <label class="grid gap-1.5 text-ui font-semibold">Nomor atau nama
                 <input type="search" name="q" value="{{ $search }}" class="kontrol font-normal"></label>
             <label class="grid gap-1.5 text-ui font-semibold">Status
-                <span class="relative"><select name="status" class="kontrol appearance-none pr-10 font-normal">
+                <x-ui.select name="status">
                     <option value="">Semua status</option>
                     @foreach (OrderStatus::cases() as $case)
                         <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
                     @endforeach
-                </select><x-ui.icon name="caret-down" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2" /></span></label>
+                </x-ui.select></label>
         </div>
         <div class="flex flex-wrap gap-3">
             <x-ui.button icon="magnifying-glass">Cari</x-ui.button>

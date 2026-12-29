@@ -39,4 +39,18 @@ return [
 
     // Tarif per kg untuk berat di atas min_weight, berlaku untuk semua layanan kiloan
     'extra_rate_per_kg' => 5000,
+
+    // Pilihan kategori saat admin mencatat pengeluaran. 'Lainnya' harus tetap ada: admin mengisi sendiri namanya
+    'expense_categories' => [
+        'Deterjen',
+        'Listrik',
+        'Air',
+        'Gas',
+        'Gaji karyawan',
+        'Transportasi',
+        'Sewa tempat',
+        'Perawatan mesin',
+        'Perlengkapan',
+        'Lainnya',
+    ],
 ];

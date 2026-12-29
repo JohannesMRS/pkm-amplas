@@ -21,14 +21,7 @@
         <h2 id="judul-catat" class="text-h2">Catat biaya</h2>
         <form method="POST" action="{{ route('admin.expenses.store') }}" class="mt-4 grid gap-4">
             @csrf
-            <x-ui.field name="category" label="Kategori" hint="Misalnya Listrik atau Deterjen." required><x-ui.input list="daftar-kategori" maxlength="255" autocomplete="off" :value="old('category')" /></x-ui.field>
-            <datalist id="daftar-kategori">
-                @foreach ($categories as $category)
-                    <option value="{{ $category }}"></option>
-                @endforeach
-            </datalist>
-            <x-ui.field name="amount" label="Jumlah (Rp)" required><x-ui.input inputmode="numeric" autocomplete="off" class="angka" :value="old('amount')" /></x-ui.field>
-            <x-ui.field name="note" label="Keterangan"><x-ui.textarea maxlength="500">{{ old('note') }}</x-ui.textarea></x-ui.field>
+            @include('admin.expenses._fields', ['expense' => null])
             <x-ui.button icon="plus" class="justify-self-start">Catat pengeluaran</x-ui.button>
         </form>
     </section>
@@ -40,9 +33,15 @@
         @else
             <ul class="mt-3">
                 @foreach ($expenses as $expense)
-                    <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-garis py-3 text-ui">
-                        <span class="min-w-0"><strong class="font-semibold wrap-anywhere">{{ $expense->category }}</strong><span class="block text-caption text-tinta-pudar wrap-anywhere">{{ $expense->created_at->translatedFormat('j F Y') }}@if ($expense->note). {{ $expense->note }}@endif</span></span>
-                        <span class="angka font-semibold">{{ Rupiah::format($expense->amount) }}</span>
+                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-garis py-2 text-ui">
+                        <span class="min-w-0"><strong class="font-semibold wrap-anywhere">{{ $expense->title() }}</strong><span class="block text-caption text-tinta-pudar wrap-anywhere">{{ $expense->category }}, {{ $expense->created_at->translatedFormat('j F Y') }}</span></span>
+                        <span class="flex flex-wrap items-center gap-x-4">
+                            <span class="angka font-semibold">{{ Rupiah::format($expense->amount) }}</span>
+                            <span class="flex gap-x-2" x-data>
+                                <a href="{{ route('admin.expenses.edit', $expense) }}" aria-label="Ubah pengeluaran {{ $expense->title() }}, {{ Rupiah::format($expense->amount) }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-blau hover:underline">Ubah</a>
+                                <button type="button" aria-haspopup="dialog" aria-label="Hapus pengeluaran {{ $expense->title() }}, {{ Rupiah::format($expense->amount) }}" x-on:click="$dispatch('open-dialog', 'hapus-{{ $expense->id }}')" class="inline-flex min-h-11 items-center px-2 font-semibold text-bata hover:underline">Hapus</button>
+                            </span>
+                        </span>
                     </li>
                 @endforeach
             </ul>
@@ -50,4 +49,9 @@
         @endif
     </section>
 </div>
+
+@foreach ($expenses as $expense)
+    <form id="form-hapus-{{ $expense->id }}" method="POST" action="{{ route('admin.expenses.destroy', $expense) }}">@csrf @method('DELETE')</form>
+    <x-ui.dialog id="hapus-{{ $expense->id }}" title="Hapus pengeluaran ini?" confirm="Ya, hapus" form="form-hapus-{{ $expense->id }}">{{ $expense->title() }}, {{ Rupiah::format($expense->amount) }}, {{ $expense->created_at->translatedFormat('j F Y') }}. Catatan ini hilang dari laporan dan tidak bisa dikembalikan.</x-ui.dialog>
+@endforeach
 @endsection

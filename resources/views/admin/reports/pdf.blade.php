@@ -70,13 +70,13 @@
         <p class="pudar">Tidak ada pengeluaran di bulan ini.</p>
     @else
         <table class="rincian">
-            <thead><tr><th width="15%">Tanggal</th><th width="22%">Kategori</th><th>Keterangan</th><th width="18%" class="kanan">Jumlah</th></tr></thead>
+            <thead><tr><th width="15%">Tanggal</th><th>Pengeluaran</th><th width="22%">Kategori</th><th width="18%" class="kanan">Jumlah</th></tr></thead>
             <tbody>
                 @foreach ($expenses as $expense)
                     <tr>
                         <td>{{ $expense->created_at->translatedFormat('j M Y') }}</td>
+                        <td>{{ $expense->title() }}</td>
                         <td>{{ $expense->category }}</td>
-                        <td>{{ $expense->note ?: 'Tanpa keterangan' }}</td>
                         <td class="kanan">{{ Rupiah::format($expense->amount) }}</td>
                     </tr>
                 @endforeach

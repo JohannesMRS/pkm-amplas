@@ -51,6 +51,8 @@ export default ({ open, latitude, longitude, address }) => {
             const hasPoint = this.latitude !== '' && this.longitude !== '';
             map = leaflet.map(this.$refs.peta).setView(hasPoint ? [this.latitude, this.longitude] : DEFAULT_CENTER, hasPoint ? 17 : 13);
             leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+            // Peta bisa dibuat sebelum formnya selesai tampil, jadi ukurannya selalu diikuti.
+            new ResizeObserver(() => map.invalidateSize()).observe(this.$refs.peta);
             map.on('click', ({ latlng }) => this.setPoint(latlng.lat, latlng.lng));
 
             if (hasPoint) {

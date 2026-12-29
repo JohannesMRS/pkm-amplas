@@ -46,7 +46,8 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->pages([Dashboard::class])
             ->navigationItems(PanelMenu::toNavigationItems(PanelMenu::admin()))
-            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('filament.partials.mobile-header'))
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('layouts.partials.mobile-header', ['home' => route('admin.dashboard'), 'openMenu' => '$store.sidebar.open($event.currentTarget)']))
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): View => view('layouts.partials.close-menu', ['closeMenu' => '$store.sidebar.close()']))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('layouts.partials.sidebar-footer'))
             ->middleware([
                 EncryptCookies::class,

@@ -16,11 +16,11 @@
         <x-slot:action>
             <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-end gap-3">
                 <label class="grid gap-1.5 text-ui font-semibold">Bulan
-                    <span class="relative text-tinta"><select name="month" class="kontrol min-w-48 appearance-none pr-10 font-normal">
+                    <x-ui.select name="month" class="min-w-48">
                         @foreach ($months as $value => $label)
                             <option value="{{ $value }}" @selected($value === $month)>{{ $label }}</option>
                         @endforeach
-                    </select><x-ui.icon name="caret-down" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2" /></span></label>
+                    </x-ui.select></label>
                 <x-ui.button variant="secondary">Tampilkan</x-ui.button>
             </form>
         </x-slot:action>
@@ -81,12 +81,12 @@
         @if ($expenses->isEmpty())
             <p class="mt-2 text-ui text-tinta-pudar">Tidak ada pengeluaran di bulan ini.</p>
         @else
-            <x-ui.table :headers="['Kategori', 'Tanggal', 'Keterangan', 'Jumlah']" caption="Pengeluaran {{ $periode }}" class="mt-3">
+            <x-ui.table :headers="['Pengeluaran', 'Kategori', 'Tanggal', 'Jumlah']" caption="Pengeluaran {{ $periode }}" class="mt-3">
                 @foreach ($expenses as $expense)
                     <tr role="row">
-                        <td role="cell" data-label="Kategori" class="font-semibold">{{ $expense->category }}</td>
+                        <td role="cell" data-label="Pengeluaran" class="font-semibold">{{ $expense->title() }}</td>
+                        <td role="cell" data-label="Kategori">{{ $expense->category }}</td>
                         <td role="cell" data-label="Tanggal" class="angka">{{ $expense->created_at->translatedFormat('j M Y') }}</td>
-                        <td role="cell" data-label="Keterangan">{{ $expense->note ?: 'Tanpa keterangan' }}</td>
                         <td role="cell" data-label="Jumlah" class="angka font-semibold">{{ Rupiah::format($expense->amount) }}</td>
                     </tr>
                 @endforeach

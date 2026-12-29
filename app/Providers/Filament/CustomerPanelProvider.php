@@ -45,7 +45,7 @@ class CustomerPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->pages([Dashboard::class])
             ->navigationItems(PanelMenu::toNavigationItems(PanelMenu::customer()))
-            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('filament.partials.mobile-header'))
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('layouts.partials.mobile-header', ['home' => route('customer.dashboard')]))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('layouts.partials.sidebar-footer'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('layouts.partials.customer-bottom-nav'))
             ->middleware([

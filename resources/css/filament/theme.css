@@ -2,6 +2,7 @@
 @import "@fontsource-variable/instrument-sans/wght.css";
 @import "../../../vendor/filament/filament/resources/css/theme.css";
 @import "../tokens.css";
+@import "../motion.css";
 
 @source "../../../app/Filament/**/*";
 @source "../../../resources/views/filament/**/*";
@@ -11,6 +12,8 @@
 @layer components {
     .fi-body { background: var(--color-katun); color: var(--color-tinta); line-height: 1.6; }
     .fi-main { max-width: var(--container-admin); margin-inline: 0; padding: 1.25rem; }
+    /* Filament menyembunyikan isi sampai skripnya siap. Di sini lebar menu tetap, jadi tidak perlu menunggu. */
+    .fi-body .fi-main-ctn { opacity: 1; }
     .fi-page-header-main-ctn { padding-block: 0; }
 
     /* Sidebar: sama dengan .menu-samping di halaman lain. */
@@ -41,14 +44,14 @@
 
     .fi-sidebar .fi-logo { letter-spacing: normal; }
 
-    /* Tombol menu berada di kepala halaman pada layar kecil. */
-    .fi-body > .fi-layout-sidebar-toggle-btn-ctn { position: absolute; top: 0.625rem; right: 1.25rem; padding: 0; }
-    .fi-layout-sidebar-toggle-btn { width: 2.75rem; height: 2.75rem; margin: 0 !important; color: var(--color-tinta); }
-
-    /* Pelanggan memakai menu bawah di ponsel, jadi tombol menu tidak ditampilkan dua kali. */
-    .fi-body:has(> [data-menu-bawah]) > .fi-layout-sidebar-toggle-btn-ctn { display: none; }
+    /* Tombol menu dan kepala halaman memakai layouts/partials/mobile-header. */
+    .fi-body > .fi-layout-sidebar-toggle-btn-ctn { display: none; }
 
     @media (max-width: 63.99rem) {
+        .fi-sidebar.fi-main-sidebar { width: 18rem !important; max-width: 85vw; }
+        .fi-sidebar .fi-sidebar-header { padding-inline: 1rem 0; }
+        .fi-sidebar .fi-sidebar-header-logo-ctn { flex-shrink: 0; }
+        .fi-sidebar-close-overlay { background: rgb(27 42 58 / 0.6); }
         .fi-body:has(> [data-menu-bawah]) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     }
 

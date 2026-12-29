@@ -47,6 +47,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
     Route::get('/expenses', [AdminExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/expenses', [AdminExpenseController::class, 'store'])->name('expenses.store');
+    Route::get('/expenses/{expense}/edit', [AdminExpenseController::class, 'edit'])->name('expenses.edit');
+    Route::patch('/expenses/{expense}', [AdminExpenseController::class, 'update'])->name('expenses.update');
+    Route::delete('/expenses/{expense}', [AdminExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 

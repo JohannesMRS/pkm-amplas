@@ -18,11 +18,10 @@
     <h3 class="border-b-2 border-tinta pb-3 text-h3">Hasil timbang</h3>
 
     <template x-for="(line, index) in lines" :key="line.key">
-        <div x-bind:data-baris="line.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-b border-dashed border-garis-kontrol py-3">
-            <label class="col-span-2 grid gap-1 text-caption font-semibold">
+        <div x-bind:data-baris="line.key" class="muncul grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-b border-dashed border-garis-kontrol py-3">
+            <label class="col-span-2 grid min-w-0 gap-1 text-caption font-semibold">
                 <span x-text="index === 0 ? 'Layanan utama' : 'Tambahan satuan'"></span>
-                <span class="relative">
-                    <select x-bind:name="`lines[${index}][product_id]`" x-model.number="line.product_id" x-on:change="schedule()" required class="kontrol appearance-none pr-10 font-normal">
+                <x-ui.select x-bind:name="`lines[${index}][product_id]`" x-model.number="line.product_id" x-on:change="schedule()" required>
                         @foreach ($groups as $type => $group)
                             <optgroup label="{{ PricingType::from($type)->label() }}" @if ($type === PricingType::Kiloan->value) x-bind:disabled="index > 0" @endif>
                                 @foreach ($group as $product)
@@ -30,9 +29,7 @@
                                 @endforeach
                             </optgroup>
                         @endforeach
-                    </select>
-                    <x-ui.icon name="caret-down" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2" />
-                </span>
+                </x-ui.select>
             </label>
             <label class="grid gap-1 text-caption font-semibold">
                 <span x-text="unit(line) === 'kg' ? 'Berat' : 'Jumlah'"></span>

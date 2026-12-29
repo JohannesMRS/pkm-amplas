@@ -13,7 +13,7 @@
         <x-ui.button type="button" icon="plus" x-on:click="show()">Tambah alamat</x-ui.button>
     </section>
 
-    <section aria-labelledby="judul-form" class="petak md:col-span-12" x-show="open" @unless ($formOpen) x-cloak @endunless>
+    <section aria-labelledby="judul-form" class="muncul petak md:col-span-12" x-show="open" @unless ($formOpen) x-cloak @endunless>
         <h2 id="judul-form" class="text-h2">Alamat baru</h2>
         <form method="POST" action="{{ route('customer.addresses.store') }}" class="mt-5 grid gap-x-8 gap-y-5 lg:grid-cols-[7fr_5fr]">
             @csrf
@@ -25,7 +25,7 @@
                         <x-ui.button type="button" variant="secondary" icon="magnifying-glass" x-on:click="search()">Cari</x-ui.button>
                         <x-ui.button type="button" variant="secondary" icon="map-pin" x-on:click="locate()">Lokasi saya</x-ui.button>
                     </div>
-                    <ul x-show="results.length" x-cloak aria-label="Hasil pencarian" class="rounded-kontrol border border-garis-kontrol">
+                    <ul x-show="results.length" x-cloak aria-label="Hasil pencarian" class="muncul rounded-kontrol border border-garis-kontrol">
                         <template x-for="result in results" :key="result.place_id">
                             <li class="border-b border-garis last:border-0"><button type="button" x-on:click="choose(result)" x-text="result.display_name" class="min-h-11 w-full px-3 py-2 text-left text-ui hover:bg-bilas"></button></li>
                         </template>

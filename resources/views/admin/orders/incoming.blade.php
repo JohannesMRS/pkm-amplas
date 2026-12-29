@@ -41,10 +41,12 @@
                     <button type="button" x-on:click="buka = !buka" x-bind:aria-expanded="buka.toString()" aria-controls="timbang-{{ $order->id }}" class="tombol tombol-utama"><x-ui.icon name="scales" x-show="!buka" /><span x-text="buka ? 'Tutup' : 'Timbang'">Timbang</span></button>
                 </div>
             </div>
-            <div id="timbang-{{ $order->id }}" x-show="buka" @unless ($opened === $order->id) x-cloak @endunless class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+            <x-ui.collapse id="timbang-{{ $order->id }}" when="buka" :open="$opened === $order->id">
+            <div class="pt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
                 <x-order.pickup :order="$order" />
                 @include('admin.orders._weigh-panel')
             </div>
+            </x-ui.collapse>
         </article>
     @endforeach
 </div>
