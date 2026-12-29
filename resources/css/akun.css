@@ -1,0 +1,28 @@
+/* Halaman masuk, daftar, dan password. Letak lipatannya sama dengan pembuka landing page,
+   jadi kainnya tampak diam saat pengunjung berpindah dari sana. */
+@layer components {
+    .akun {
+        overflow-x: clip;
+        background: var(--color-blau);
+
+        .lembar { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: clip; }
+        .lebar { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+        .isi { position: relative; z-index: 2; margin-block: auto; padding-block: 1rem 3rem; }
+        .tautan-akun { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-blau); font-weight: 600; text-underline-offset: 4px; }
+        .tautan-akun:hover { text-decoration: underline; }
+
+        .kain-samping { position: absolute; inset: 0 0 auto; height: min(100svh, 58rem); }
+
+        /* Pita kuning berbelok turun, sama seperti di landing page. */
+        .lipatan-besar { --tebal: calc(clamp(20rem, 36vw, 34rem) * 0.075); }
+        .lipatan-besar i:nth-child(3) { inset: 46.25% 0 auto calc(46% - var(--tebal) / 2); height: 200vh; border: solid var(--color-kunyit); border-width: var(--tebal) 0 0 var(--tebal); border-radius: calc(4.5rem + var(--tebal) / 2) 0 0; background: none; }
+    }
+
+    @media (max-width: 47.99rem) {
+        .akun {
+            .isi { margin-block: 0; padding-block: 0.5rem 2.5rem; }
+            .kain-samping { position: relative; display: flex; height: auto; margin-top: auto; }
+            .lipatan-besar { --tebal: 0.975rem; margin: 0 0 2rem auto; }
+        }
+    }
+}

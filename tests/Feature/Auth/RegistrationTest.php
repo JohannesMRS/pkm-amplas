@@ -27,6 +27,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('customer.dashboard', absolute: false));
+        $response->assertRedirect(route('customer.addresses.index', absolute: false));
+        $response->assertSessionHas('status', 'Akun Anda sudah jadi. Simpan alamat jemput, lalu Anda bisa memesan.');
     }
 }
