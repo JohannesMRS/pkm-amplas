@@ -9,16 +9,6 @@
         <p>Perbarui data kontak {{ $employee->name }}.</p>
     </div>
 
-    @if ($errors->any())
-        <div style="margin-bottom:16px;font-size:13.5px;font-weight:600;color:var(--canceled);background:var(--canceled-bg);border-radius:8px;padding:10px 14px;">
-            <ul style="margin:0;padding-left:18px;">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="card" style="max-width:520px;">
         <form method="POST" action="{{ route('admin.employees.update', $employee) }}">
             @csrf

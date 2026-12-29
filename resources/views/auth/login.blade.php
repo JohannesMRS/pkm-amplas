@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk — Laundry Kece</title>
+    <title>Masuk — Laundry Berkah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
     <div class="w-full max-w-md">
 
         <a href="/" class="flex items-center justify-center gap-2 font-display font-bold text-lg mb-8">
-            <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LK</span>
-            Laundry Kece
+            <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LB</span>
+            Laundry Berkah
         </a>
 
         <div class="bg-white border border-[#DCE4E2] rounded-2xl p-8">

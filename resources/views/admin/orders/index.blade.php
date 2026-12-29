@@ -9,12 +9,6 @@
         <p>Seluruh transaksi pesanan yang tercatat di sistem.</p>
     </div>
 
-    @if (session('status'))
-        <div style="margin-bottom:16px;font-size:13.5px;font-weight:600;color:var(--ready);background:var(--ready-bg);border-radius:8px;padding:10px 14px;">
-            {{ session('status') }}
-        </div>
-    @endif
-
     <div class="toolbar">
         <form method="GET" action="{{ route('admin.orders.index') }}">
             <select name="status" onchange="this.form.submit()">

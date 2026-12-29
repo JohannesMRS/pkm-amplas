@@ -96,7 +96,6 @@
                 <p style="font-size:13.5px;margin:0 0 12px;">
                     Total tagihan <b>Rp{{ number_format($order->total_price, 0, ',', '.') }}</b>. Lakukan transfer, lalu unggah bukti pembayarannya di sini.
                 </p>
-                {{-- Tambahkan info rekening toko di sini, misalnya: <p>BCA 1234567890 a.n. Laundry Amplas</p> --}}
 
                 @if($payment && $payment->proof)
                     <p style="font-size:13px;color:var(--ready);font-weight:600;margin:0 0 12px;">

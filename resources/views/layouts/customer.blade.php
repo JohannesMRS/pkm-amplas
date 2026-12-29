@@ -1,63 +1,64 @@
+@php
+    $onAccount = request()->routeIs('profile.*', 'customer.addresses.*');
+    $menu = [
+        ['label' => 'Beranda', 'icon' => 'house', 'route' => 'customer.dashboard', 'active' => request()->routeIs('customer.dashboard')],
+        ['label' => 'Pesan', 'icon' => 'plus', 'route' => 'customer.orders.create', 'active' => request()->routeIs('customer.orders.create')],
+        ['label' => 'Pesanan', 'icon' => 'receipt', 'route' => 'customer.orders.index', 'active' => request()->routeIs('customer.orders.index', 'customer.orders.show')],
+        ['label' => 'Akun', 'icon' => 'user', 'route' => 'profile.edit', 'active' => $onAccount],
+    ];
+@endphp
 <!doctype html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>@yield('title', 'Dashboard') — Laundry Amplas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<link rel="stylesheet" href="{{ asset('customer/style.css') }}">
-@stack('styles')
+    @include('layouts.partials.head')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @unless (View::hasSection('modern'))
+        <link rel="stylesheet" href="{{ asset('customer/style.css') }}">
+    @endunless
+    @stack('styles')
 </head>
-<body>
-<div class="layout">
-    <div class="sidebar">
-        <a href="{{ route('customer.dashboard') }}" class="brand"><span>LA</span>Laundry Amplas</a>
+<body class="max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+    @include('layouts.partials.skip-link')
 
-        <div class="navgroup">
-            <a href="{{ route('customer.dashboard') }}" class="navlink {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}">Dashboard</a>
+    <header class="border-b border-garis bg-putih">
+        <div class="mx-auto flex max-w-pelanggan items-center justify-between gap-8 px-5 md:px-8">
+            <x-brand.logo :href="route('customer.dashboard')" class="my-2.5" />
+            <nav aria-label="Menu utama" class="flex gap-6 self-stretch max-md:hidden">
+                @foreach ($menu as $item)
+                    <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif
+                       class="flex items-center border-b-2 border-transparent pt-0.5 text-ui font-medium hover:text-blau aria-[current=page]:border-blau aria-[current=page]:font-semibold aria-[current=page]:text-blau">{{ $item['label'] }}</a>
+                @endforeach
+            </nav>
         </div>
+    </header>
 
-        <div class="navgroup">
-            <div class="label">Pesanan</div>
-            <a href="{{ route('customer.orders.create') }}" class="navlink {{ request()->routeIs('customer.orders.create') ? 'active' : '' }}">Buat Pesanan</a>
-            <a href="{{ route('customer.orders.index') }}" class="navlink {{ request()->routeIs('customer.orders.index', 'customer.orders.show') ? 'active' : '' }}">Pesanan Saya</a>
-        </div>
+    <main id="konten" tabindex="-1" class="mx-auto max-w-pelanggan px-5 py-8 outline-none md:px-8 md:py-12">
+        @if ($onAccount)
+            <nav aria-label="Menu akun" class="mb-8 flex flex-wrap items-center gap-x-2 border-b border-garis pb-2">
+                @foreach (['Profil' => 'profile.edit', 'Alamat' => 'customer.addresses.index'] as $label => $route)
+                    <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif
+                       class="flex min-h-11 items-center rounded-kontrol px-3 text-ui font-medium hover:text-blau aria-[current=page]:bg-bilas aria-[current=page]:font-semibold aria-[current=page]:text-blau">{{ $label }}</a>
+                @endforeach
+                <div class="ml-auto">@include('layouts.partials.logout')</div>
+            </nav>
+        @endif
 
-        <div class="navgroup">
-            <div class="label">Akun</div>
-            <a href="{{ route('customer.addresses.index') }}" class="navlink {{ request()->routeIs('customer.addresses.*') ? 'active' : '' }}">Alamat Saya</a>
-            <a href="{{ route('profile.edit') }}" class="navlink {{ request()->routeIs('profile.*') ? 'active' : '' }}">Profil</a>
-        </div>
+        @include('layouts.partials.feedback')
+        @yield('content')
+    </main>
 
-        <form method="POST" action="{{ route('logout') }}" class="logout">
-            @csrf
-            <button type="submit">Keluar</button>
-        </form>
-    </div>
-
-    <div class="main">
-        <div class="topbar">
-            <h1 style="font-size:18px;">@yield('title')</h1>
-            <span class="who">{{ auth()->user()->name }} · Pelanggan</span>
-        </div>
-
-        <div class="wrap">
-            @if (session('status'))
-                <div class="flash ok">{{ session('status') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="flash err">
-                    <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-                </div>
-            @endif
-
-            @yield('content')
-        </div>
-    </div>
-</div>
-@stack('scripts')
+    <nav aria-label="Menu bawah" class="fixed inset-x-0 bottom-0 z-20 border-t border-garis bg-putih pb-[env(safe-area-inset-bottom)] md:hidden">
+        <ul class="grid grid-cols-4">
+            @foreach ($menu as $item)
+                <li>
+                    <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif
+                       class="flex min-h-18 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-caption font-medium text-tinta-pudar aria-[current=page]:border-blau aria-[current=page]:font-semibold aria-[current=page]:text-blau">
+                        <x-ui.icon :name="$item['icon']" class="size-6" />{{ $item['label'] }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+    @stack('scripts')
 </body>
 </html>

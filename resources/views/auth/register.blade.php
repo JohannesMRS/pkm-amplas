@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar — Laundry Kece</title>
+    <title>Daftar — Laundry Berkah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -18,14 +18,14 @@
     <div class="w-full max-w-2xl">
 
         <a href="/" class="flex items-center justify-center gap-2 font-display font-bold text-lg mb-4">
-            <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LK</span>
-            Laundry Kece
+            <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LB</span>
+            Laundry Berkah
         </a>
 
         <div class="bg-white border border-[#DCE4E2] rounded-2xl p-6">
 
             <h1 class="font-display text-xl font-bold">Buat akun baru</h1>
-            <p class="text-sm text-[#5B6D73] mb-4">Daftar untuk mulai pesan laundry lewat Laundry Kece.</p>
+            <p class="text-sm text-[#5B6D73] mb-4">Daftar untuk mulai pesan laundry lewat Laundry Berkah.</p>
 
             <form method="POST" action="{{ route('register') }}">
                 @csrf

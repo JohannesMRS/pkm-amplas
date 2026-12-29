@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class LayoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @return array<string, array{string, string}> */
+    public static function dashboards(): array
+    {
+        return ['pelanggan' => ['customer', '/customer/dashboard'], 'admin' => ['admin', '/admin/dashboard']];
+    }
+
+    #[DataProvider('dashboards')]
+    public function test_dashboards_share_one_brand_and_accessible_navigation(string $role, string $url): void
+    {
+        $this->actingAs(User::factory()->create(['role' => $role]))->get($url)
+            ->assertOk()
+            ->assertSee('Laundry Berkah')
+            ->assertDontSee('Amplas')
+            ->assertDontSee('Kece')
+            ->assertSee('Lewati ke konten')
+            ->assertSee('aria-current="page"', false);
+    }
+
+    public function test_admin_sees_the_result_of_an_action_on_every_page(): void
+    {
+        $this->actingAsAdmin()->withSession(['status' => 'Pesanan diproses.'])
+            ->get('/admin/orders/incoming')
+            ->assertSee('Pesanan diproses.');
+    }
+
+    public function test_result_message_appears_once_on_the_transaction_list(): void
+    {
+        $response = $this->actingAsAdmin()->withSession(['status' => 'Status diperbarui.'])->get('/admin/orders');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'Status diperbarui.'));
+    }
+
+    public function test_admin_is_reminded_while_business_data_is_a_placeholder(): void
+    {
+        $this->actingAsAdmin()->get('/admin/dashboard')->assertSee('Data usaha belum diisi');
+
+        config(['laundry.is_placeholder' => false]);
+
+        $this->get('/admin/dashboard')->assertDontSee('Data usaha belum diisi');
+    }
+
+    public function test_profile_result_is_shown_as_a_sentence(): void
+    {
+        $this->actingAs(User::factory()->create())->withSession(['status' => 'profile-updated'])
+            ->get('/profile')
+            ->assertSee('Profil berhasil diperbarui.')
+            ->assertDontSee('profile-updated');
+    }
+
+    public function test_converted_pages_no_longer_load_the_old_stylesheet(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $page = "@extends('layouts.customer') @section('content') Isi @endsection";
+
+        $this->withViewErrors([]);
+        $this->blade($page)->assertSee('customer/style.css', false);
+        $this->blade("{$page} @section('modern', '1')")->assertDontSee('customer/style.css', false);
+    }
+
+    public function test_public_and_auth_layouts_render_for_guests(): void
+    {
+        $this->withViewErrors([]);
+
+        foreach (['public', 'auth'] as $layout) {
+            $this->blade("@extends('layouts.{$layout}') @section('title', 'Masuk') @section('content') Isi halaman @endsection")
+                ->assertSee('<title>Masuk · Laundry Berkah</title>', false)
+                ->assertSee('Isi halaman')
+                ->assertSee('Lewati ke konten');
+        }
+    }
+
+    private function actingAsAdmin(): static
+    {
+        return $this->actingAs(User::factory()->admin()->create());
+    }
+}

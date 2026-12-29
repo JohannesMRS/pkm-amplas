@@ -3,6 +3,7 @@
 @section('title', 'Profil')
 
 @section('content')
+    <div class="pagehead"><h1>Profil</h1></div>
     <div class="card">
         <h3>Informasi Profil</h3>
         <p class="desc">Perbarui nama, email, dan kontak akunmu.</p>

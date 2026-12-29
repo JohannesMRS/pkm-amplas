@@ -1,7 +1,3 @@
-@if (session('status') === 'password-updated')
-    <p class="flash">Password berhasil diperbarui.</p>
-@endif
-
 <form method="POST" action="{{ route('password.update') }}">
     @csrf
     @method('put')

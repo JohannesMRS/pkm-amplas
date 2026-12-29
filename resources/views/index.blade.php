@@ -40,7 +40,7 @@
     <header id="navbar" class="sticky top-0 z-30 bg-[#F5F7F6]/90 backdrop-blur border-b border-[#DCE4E2] transition-shadow">
         <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <a href="/" class="flex items-center gap-2 font-display font-bold text-lg">
-                <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LA</span>
+                <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] text-white flex items-center justify-center text-sm">LB</span>
                 Laundry Berkah
             </a>
 
@@ -205,7 +205,7 @@
         <div class="max-w-6xl mx-auto px-6 py-14 grid sm:grid-cols-2 md:grid-cols-4 gap-10">
             <div>
                 <div class="flex items-center gap-2 font-display font-bold text-lg text-white">
-                    <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] flex items-center justify-center text-sm">LA</span>
+                    <span class="w-8 h-8 rounded-lg bg-[#2E6F7E] flex items-center justify-center text-sm">LB</span>
                     Laundry Berkah
                 </div>
                 <p class="text-sm mt-4 text-[#8FA0A4]">Laundry kiloan dan satuan dengan layanan jemput-antar untuk kebutuhan harianmu.</p>

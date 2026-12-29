@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>@yield('title', 'Akun') — Laundry Amplas</title>
+<title>@yield('title', 'Akun') — Laundry Berkah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@ h1,h2{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;font-weight:600;
         @php
             $backRoute = auth()->user()->role === 'admin' ? route('admin.dashboard') : route('customer.dashboard');
         @endphp
-        <a href="{{ $backRoute }}" class="brand"><span>LA</span>Laundry Amplas</a>
+        <a href="{{ $backRoute }}" class="brand"><span>LB</span>Laundry Berkah</a>
         <div class="topbar-right">
             <span style="color:var(--muted);">{{ auth()->user()->name }}</span>
             <a href="{{ $backRoute }}">Kembali ke Dashboard</a>

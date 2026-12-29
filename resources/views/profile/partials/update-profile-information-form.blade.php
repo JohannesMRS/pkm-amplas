@@ -1,7 +1,3 @@
-@if (session('status') === 'profile-updated')
-    <p class="flash">Profil berhasil diperbarui.</p>
-@endif
-
 <form method="POST" action="{{ route('profile.update') }}">
     @csrf
     @method('patch')

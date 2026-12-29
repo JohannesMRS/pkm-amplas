@@ -54,7 +54,7 @@
 </style>
 </head>
 <body>
-    <h1>Laporan Keuangan — Laundry Kece</h1>
+    <h1>Laporan Keuangan — Laundry Berkah</h1>
     <p class="sub">Periode: {{ $periode }}</p>
 
     <table class="summary">
